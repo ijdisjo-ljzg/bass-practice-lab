@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="贝斯练琴">
+  <title>BASS LAB · 贝斯练琴助手</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">BASS LAB</h1>
+          <p class="brand-sub">标准四弦贝斯 · E A D G</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="headerStreakBtn" class="icon-pill streak-pill" type="button" title="查看练琴打卡与连胜">
+          <span class="streak-flame" id="headerStreakIcon">🔥</span>
+          <span class="pill-text" id="headerStreakText">0 天</span>
+        </button>
+        <button id="wakeLockBtn" class="icon-pill" type="button" title="屏幕常亮开关" aria-pressed="false">
+          <span class="pill-indicator"></span>
+          <span class="pill-text">常亮</span>
+        </button>
+        <button id="tunerModalBtn" class="icon-pill" type="button" title="四弦定音参考">
+          <span class="pill-text">定音</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- SECTION 1: METRONOME MODULE -->
+      <section class="card metronome-card" id="metronomeSection" aria-label="节拍器">
+        <div class="card-header-row">
+          <div class="card-title-group">
+            <h2 class="card-title">节拍器</h2>
+            <span class="status-badge" id="metroStatusBadge">已停止</span>
+          </div>
+          <div class="header-controls">
+            <label class="switch" aria-label="节拍器开关">
+              <input type="checkbox" id="metroToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Always-visible compact beat & BPM bar -->
+        <div class="metro-core">
+          <div class="beat-leds" id="beatLeds" aria-label="当前节拍指示灯">
+            <!-- Dynamically populated per time signature -->
+          </div>
+
+          <div class="bpm-row">
+            <button class="step-btn" type="button" data-bpm-delta="-5" aria-label="BPM 减 5">-5</button>
+            <button class="step-btn" type="button" data-bpm-delta="-1" aria-label="BPM 减 1">-1</button>
+            <div class="bpm-readout">
+              <span class="bpm-value" id="bpmValue">80</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <button class="step-btn" type="button" data-bpm-delta="1" aria-label="BPM 加 1">+1</button>
+            <button class="step-btn" type="button" data-bpm-delta="5" aria-label="BPM 加 5">+5</button>
+          </div>
+
+          <div class="bpm-slider-row">
+            <input type="range" id="bpmSlider" min="30" max="240" value="80" step="1" aria-label="调节 BPM">
+            <button id="tapTempoBtn" class="tap-btn" type="button">TAP 测速</button>
+          </div>
+        </div>
+
+        <!-- Expandable Metronome Options -->
+        <details class="sub-drawer" id="metroDetails" open>
+          <summary class="sub-drawer-summary">
+            <span>拍号与音色设置</span>
+            <span class="summary-preview" id="metroSummaryPreview">4/4 · 木鱼</span>
+          </summary>
+          <div class="sub-drawer-body">
+            <div class="control-group">
+              <span class="control-label">拍号</span>
+              <div class="segmented" id="timeSigGroup" role="radiogroup" aria-label="拍号选择">
+                <button type="button" class="seg-btn" data-ts="2/4">2/4</button>
+                <button type="button" class="seg-btn" data-ts="3/4">3/4</button>
+                <button type="button" class="seg-btn active" data-ts="4/4">4/4</button>
+                <button type="button" class="seg-btn" data-ts="6/8">6/8</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">音色</span>
+              <div class="chip-grid" id="timbreGroup" role="radiogroup" aria-label="节拍器音色选择">
+                <button type="button" class="chip-btn active" data-timbre="woodblock">木鱼</button>
+                <button type="button" class="chip-btn" data-timbre="click">电子滴答</button>
+                <button type="button" class="chip-btn" data-timbre="rimshot">军鼓边击</button>
+                <button type="button" class="chip-btn" data-timbre="hihat">踩镲</button>
+                <button type="button" class="chip-btn" data-timbre="sub">低音闷拍</button>
+              </div>
+            </div>
+
+            <div class="control-row-inline">
+              <label class="inline-check">
+                <input type="checkbox" id="accentFirstBeat" checked>
+                <span>首拍重音强调</span>
+              </label>
+              <div class="volume-inline">
+                <span class="control-label">音量</span>
+                <input type="range" id="metroVolume" min="0" max="100" value="80" aria-label="节拍器音量">
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- SECTION 2: FRETBOARD MEMORIZATION MODULE (PRIMARY) -->
+      <section class="card trainer-card" id="trainerSection" aria-label="背指板训练">
+        <div class="card-header-row">
+          <div class="card-title-group">
+            <h2 class="card-title">背指板训练</h2>
+            <span class="primary-tag">核心</span>
+          </div>
+          <div class="header-controls">
+            <label class="switch" aria-label="背指板开关">
+              <input type="checkbox" id="trainerToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="trainerBody" class="trainer-body">
+          <!-- Giant Interactive Note Display Stage -->
+          <div class="note-stage" id="noteStage" role="button" tabindex="0" aria-label="当前题目音名，点击切换下一个音">
+            <div class="stage-meta-top">
+              <span class="meta-pill range-pill" id="activeRangeTag">0–12 品</span>
+              <span class="meta-pill string-pill" id="targetStringTag">任意弦</span>
+              <span class="meta-pill count-pill" id="practiceCountTag">第 1 题</span>
+            </div>
+
+            <div class="note-display-wrap">
+              <div class="note-main" id="noteMain">E</div>
+              <div class="note-alt" id="noteAlt" aria-hidden="true"></div>
+            </div>
+
+            <div class="stage-hint" id="stageHint">点此处或下方按钮出下一个音</div>
+
+            <!-- Metronome Countdown Progress Bar (visible in auto-sync mode) -->
+            <div class="sync-progress-wrap hidden" id="syncProgressWrap">
+              <div class="sync-progress-track">
+                <div class="sync-progress-fill" id="syncProgressFill"></div>
+              </div>
+              <span class="sync-countdown-text" id="syncCountdownText">等待节拍器启动</span>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="stage-actions">
+            <button type="button" class="action-btn secondary-btn" id="playRefToneBtn">
+              <span class="btn-icon">♪</span> 听参考音
+            </button>
+            <button type="button" class="action-btn secondary-btn" id="revealFretBtn" aria-pressed="false">
+              <span class="btn-icon">◎</span> 显示位置
+            </button>
+            <button type="button" class="action-btn primary-btn" id="nextNoteBtn">
+              下一个音 →
+            </button>
+          </div>
+
+          <!-- Interactive 4-String Bass Fretboard Visualizer -->
+          <div class="fretboard-panel collapsed" id="fretboardPanel">
+            <div class="fretboard-header">
+              <span class="fretboard-caption" id="fretboardCaption">品位对照（点击圆点可试听）</span>
+              <span class="fretboard-matches" id="fretboardMatches"></span>
+            </div>
+            <div class="fretboard-scroll" id="fretboardScroll">
+              <div id="fretboardSvgContainer" class="fretboard-svg-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Trigger Mode: Manual vs Follow Metronome -->
+          <div class="settings-block">
+            <div class="control-group">
+              <span class="control-label">出题方式</span>
+              <div class="segmented two-col" id="triggerModeGroup" role="radiogroup" aria-label="出题方式">
+                <button type="button" class="seg-btn active" data-mode="manual">点一下出一次（初期）</button>
+                <button type="button" class="seg-btn" data-mode="metronome">跟随节拍器（中期）</button>
+              </div>
+            </div>
+
+            <!-- Auto-change interval (only when following metronome) -->
+            <div class="control-group hidden" id="syncIntervalGroup">
+              <span class="control-label">换音频率</span>
+              <div class="chip-grid" id="changeEveryGroup" role="radiogroup" aria-label="跟随节拍器换音频率">
+                <button type="button" class="chip-btn" data-interval="1beat">每 1 拍</button>
+                <button type="button" class="chip-btn" data-interval="2beats">每 2 拍</button>
+                <button type="button" class="chip-btn active" data-interval="1bar">每 1 小节</button>
+                <button type="button" class="chip-btn" data-interval="2bars">每 2 小节</button>
+                <button type="button" class="chip-btn" data-interval="4bars">每 4 小节</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fret Range Switches (Explicit Requirement: Default 0-12, separate toggles for Full & 12-Max) -->
+          <div class="settings-block">
+            <div class="block-header-line">
+              <span class="control-label">品位范围（默认 0–12 品）</span>
+              <span class="range-summary-text" id="rangeSummaryText">当前：0–12 品</span>
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-title">全品位模式</span>
+                  <span class="toggle-desc">开启后覆盖 0 品到最高品（关闭则回到默认 0–12 品）</span>
+                </div>
+                <label class="switch" aria-label="全品位开关">
+                  <input type="checkbox" id="fullFretSwitch">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-title">12 品到最高品</span>
+                  <span class="toggle-desc">专攻高把位 12 品至最高品（关闭则回到默认 0–12 品）</span>
+                </div>
+                <label class="switch" aria-label="十二品到最高品开关">
+                  <input type="checkbox" id="highFretSwitch">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-group compact-top">
+              <span class="control-label">琴颈最高品数</span>
+              <div class="segmented" id="maxFretGroup" role="radiogroup" aria-label="最高品数">
+                <button type="button" class="seg-btn active" data-maxfret="20">20 品</button>
+                <button type="button" class="seg-btn" data-maxfret="21">21 品</button>
+                <button type="button" class="seg-btn" data-maxfret="22">22 品</button>
+                <button type="button" class="seg-btn" data-maxfret="24">24 品</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Fretboard Practice Settings -->
+          <details class="sub-drawer" id="trainerAdvanced">
+            <summary class="sub-drawer-summary">
+              <span>进阶出题设置（升降号 / 指定弦 / 八度）</span>
+              <span class="summary-preview" id="advancedSummaryPreview">全12音 · 任意弦</span>
+            </summary>
+            <div class="sub-drawer-body">
+              <div class="control-group">
+                <span class="control-label">音名池</span>
+                <div class="segmented two-col" id="notePoolGroup">
+                  <button type="button" class="seg-btn active" data-pool="chromatic">全 12 半音</button>
+                  <button type="button" class="seg-btn" data-pool="natural">仅自然音 (C D E F G A B)</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">升降号记法</span>
+                <div class="segmented" id="accidentalGroup">
+                  <button type="button" class="seg-btn active" data-acc="mixed">随机 #/♭</button>
+                  <button type="button" class="seg-btn" data-acc="sharp">仅升号 #</button>
+                  <button type="button" class="seg-btn" data-acc="flat">仅降号 ♭</button>
+                  <button type="button" class="seg-btn" data-acc="both">同显 #/♭</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">弦位要求</span>
+                <div class="chip-grid" id="stringFilterGroup">
+                  <button type="button" class="chip-btn active" data-str="any">不限弦</button>
+                  <button type="button" class="chip-btn" data-str="random">随机指定弦</button>
+                  <button type="button" class="chip-btn" data-str="E">仅 E 弦(4)</button>
+                  <button type="button" class="chip-btn" data-str="A">仅 A 弦(3)</button>
+                  <button type="button" class="chip-btn" data-str="D">仅 D 弦(2)</button>
+                  <button type="button" class="chip-btn" data-str="G">仅 G 弦(1)</button>
+                </div>
+              </div>
+
+              <div class="toggle-list compact-toggles">
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-title">显示精确八度（如 E1 / C#3）</span>
+                    <span class="toggle-desc">按所选品位实际音域出题，精确定位八度</span>
+                  </div>
+                  <label class="switch" aria-label="显示精确八度">
+                    <input type="checkbox" id="showOctaveSwitch">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-title">出题自动播放贝斯参考音</span>
+                    <span class="toggle-desc">边背指板边练相对/绝对音感</span>
+                  </div>
+                  <label class="switch" aria-label="自动播放参考音">
+                    <input type="checkbox" id="autoPlayToneSwitch">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-title">跟随节拍器时末拍自动亮答案</span>
+                    <span class="toggle-desc">换音前的最后一拍自动展示指板位置核对</span>
+                  </div>
+                  <label class="switch" aria-label="末拍自动显示答案">
+                    <input type="checkbox" id="autoRevealLastBeatSwitch">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 3: PRACTICE TIMER & SESSION STATS -->
+      <section class="card footer-stats-card" aria-label="练习统计">
+        <div class="stats-row">
+          <div class="stat-item timer-stat-item">
+            <span class="stat-label timer-label-row">
+              <span class="timer-dot" id="timerStatusDot" aria-hidden="true"></span>
+              <span>本次练习</span>
+              <span class="timer-state-text" id="timerStateText">已暂停</span>
+            </span>
+            <span class="stat-value" id="sessionTimer">00:00</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">已练音数</span>
+            <span class="stat-value" id="totalNotesStat">0</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="timer-btn-group">
+            <button type="button" class="mini-timer-btn" id="timerToggleBtn" aria-label="开始或暂停计时">开始</button>
+            <button type="button" class="mini-reset-btn" id="resetStatsBtn">重置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CHECK-IN LOG & DUOLINGO-STYLE STREAK -->
+      <section class="card checkin-card" id="checkinSection" aria-label="练琴打卡与连胜">
+        <div class="card-header-row">
+          <div class="card-title-group">
+            <h2 class="card-title">打卡与连胜</h2>
+            <span class="streak-status-badge" id="streakStatusBadge">今日未打卡</span>
+          </div>
+          <span class="today-date-label" id="todayDateLabel"></span>
+        </div>
+
+        <!-- Mascot Hero Banner (Bass Green Bird) -->
+        <div class="mascot-banner" id="mascotBanner" data-mood="idle">
+          <div class="mascot-avatar" id="mascotAvatar" aria-hidden="true"></div>
+          <div class="mascot-speech">
+            <div class="mascot-title" id="mascotTitle">今天还没摸贝斯哦</div>
+            <div class="mascot-subtitle" id="mascotSubtitle">练几分钟节拍器或背几个品位，点下面「今日打卡」开启你的连胜火焰！</div>
+          </div>
+        </div>
+
+        <!-- 3-Column Streak Metrics -->
+        <div class="streak-metrics-grid">
+          <div class="metric-box highlight-flame">
+            <span class="metric-num" id="currentStreakVal">0</span>
+            <span class="metric-label">🔥 当前连胜(天)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="longestStreakVal">0</span>
+            <span class="metric-label">🏆 最长连胜(天)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="totalDaysVal">0</span>
+            <span class="metric-label">📅 累计打卡(天)</span>
+          </div>
+        </div>
+
+        <!-- Quick Check-in Action Bar -->
+        <div class="checkin-action-bar">
+          <input
+            type="text"
+            id="checkinMemoInput"
+            class="checkin-memo-input"
+            maxlength="120"
+            placeholder="记一句今天练了啥（可选，如：80BPM 0-12品 / 爬格子）"
+            aria-label="今日练琴备注"
+          >
+          <button type="button" class="checkin-submit-btn" id="checkinSubmitBtn">
+            <span class="checkin-btn-icon">🔥</span>
+            <span id="checkinBtnText">今日打卡</span>
+          </button>
+          <div class="checkin-feedback hidden" id="checkinFeedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Collapsible Calendar & Daily Log History -->
+        <details class="sub-drawer" id="checkinHistoryDrawer" open>
+          <summary class="sub-drawer-summary">
+            <span>打卡日历与日志</span>
+            <span class="summary-preview" id="checkinHistorySummary">共 0 天记录</span>
+          </summary>
+          <div class="sub-drawer-body">
+            <div class="calendar-nav">
+              <button type="button" class="cal-nav-btn" id="calPrevMonthBtn" aria-label="上个月">‹</button>
+              <span class="cal-month-title" id="calMonthTitle">2026 年 12 月</span>
+              <button type="button" class="cal-nav-btn" id="calNextMonthBtn" aria-label="下个月">›</button>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="练琴打卡月历"></div>
+
+            <!-- Selected Date Detail Panel -->
+            <div class="day-detail-panel" id="dayDetailPanel">
+              <div class="day-detail-header">
+                <span class="day-detail-date" id="dayDetailDate">今日</span>
+                <span class="day-detail-stats" id="dayDetailStats">暂无记录</span>
+              </div>
+              <div class="day-detail-body" id="dayDetailBody"></div>
+              <div class="day-detail-actions" id="dayDetailActions"></div>
+            </div>
+
+            <!-- Data Export / Import Backup -->
+            <div class="backup-row">
+              <button type="button" class="backup-btn" id="exportLogBtn">导出打卡备份</button>
+              <button type="button" class="backup-btn" id="importLogBtn">导入恢复</button>
+              <input type="file" id="importLogFile" accept="application/json,.json" class="hidden">
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reference Tuner Modal (4-string open bass tones) -->
+  <div class="modal-backdrop hidden" id="tunerModal" role="dialog" aria-modal="true" aria-labelledby="tunerModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="tunerModalTitle">四弦标准定音参考</h3>
+        <button type="button" class="close-btn" id="closeTunerBtn" aria-label="关闭">✕</button>
+      </div>
+      <p class="modal-desc">点击任意琴弦播放合成贝斯标准音（含谐波，手机外放可听清低音）。再次点击停止。</p>
+      <div class="tuner-grid" id="tunerButtons">
+        <button type="button" class="tuner-string-btn" data-midi="28">
+          <span class="tuner-str-num">4 弦</span>
+          <span class="tuner-note">E1</span>
+          <span class="tuner-hz">41.2 Hz</span>
+        </button>
+        <button type="button" class="tuner-string-btn" data-midi="33">
+          <span class="tuner-str-num">3 弦</span>
+          <span class="tuner-note">A1</span>
+          <span class="tuner-hz">55.0 Hz</span>
+        </button>
+        <button type="button" class="tuner-string-btn" data-midi="38">
+          <span class="tuner-str-num">2 弦</span>
+          <span class="tuner-note">D2</span>
+          <span class="tuner-hz">73.4 Hz</span>
+        </button>
+        <button type="button" class="tuner-string-btn" data-midi="43">
+          <span class="tuner-str-num">1 弦</span>
+          <span class="tuner-note">G2</span>
+          <span class="tuner-hz">98.0 Hz</span>
+        </button>
+      </div>
+      <div class="modal-footer-row">
+        <label class="inline-check">
+          <input type="checkbox" id="tunerSustainSwitch" checked>
+          <span>持续发声模式（方便边拧弦钮边听）</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/fretboard.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/checkin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

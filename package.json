@@ -1,0 +1,18 @@
+{
+  "name": "bass-practice-app",
+  "version": "1.2.0",
+  "description": "BASS LAB - 标准四弦贝斯节拍器、背指板训练与连胜打卡助手",
+  "private": true,
+  "scripts": {
+    "build:standalone": "node build-standalone.js",
+    "prepare:www": "node scripts/prepare-www.js",
+    "cap:sync": "npm run prepare:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

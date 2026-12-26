@@ -1,0 +1,4699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="贝斯练琴">
+  <title>BASS LAB · 贝斯练琴助手</title>
+  <style>
+:root {
+  --bg-deep: #0b0d11;
+  --bg-card: #151922;
+  --bg-elevated: #1d222f;
+  --bg-stage: #10131a;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f3f5f9;
+  --text-secondary: #98a2b3;
+  --text-muted: #667085;
+  --accent-amber: #f5a623;
+  --accent-amber-soft: rgba(245, 166, 35, 0.16);
+  --accent-teal: #2dd4bf;
+  --accent-teal-soft: rgba(45, 212, 191, 0.15);
+  --accent-coral: #f43f5e;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-amber), var(--accent-teal));
+  box-shadow: 0 0 12px rgba(245, 166, 35, 0.55);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.icon-pill:active {
+  transform: scale(0.96);
+}
+
+.icon-pill.active {
+  border-color: rgba(45, 212, 191, 0.5);
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+}
+
+.pill-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.icon-pill.active .pill-indicator {
+  background: var(--accent-teal);
+  box-shadow: 0 0 8px var(--accent-teal);
+}
+
+/* Main Content */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Card */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 15px;
+  box-shadow: var(--shadow-card);
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.status-badge.running {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.primary-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #2c3344;
+  transition: 0.2s ease;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #e2e8f0;
+  transition: 0.2s ease;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.switch input:checked + .slider {
+  background-color: var(--accent-amber);
+  border-color: rgba(245, 166, 35, 0.6);
+}
+
+.trainer-card .switch input:checked + .slider {
+  background-color: var(--accent-teal);
+  border-color: rgba(45, 212, 191, 0.6);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+  background-color: #0b0d11;
+}
+
+/* Metronome Section */
+.metro-core {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.beat-leds {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 22px;
+  padding: 2px 0;
+}
+
+.beat-led {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #252b39;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.06s ease, background-color 0.06s ease, box-shadow 0.06s ease;
+}
+
+.beat-led.accent-dot {
+  width: 17px;
+  height: 17px;
+}
+
+.beat-led.lit {
+  background: var(--accent-teal);
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.75);
+  transform: scale(1.22);
+}
+
+.beat-led.accent-dot.lit {
+  background: var(--accent-amber);
+  box-shadow: 0 0 16px rgba(245, 166, 35, 0.85);
+  transform: scale(1.28);
+}
+
+.bpm-row {
+  display: grid;
+  grid-template-columns: 44px 44px 1fr 44px 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-btn {
+  height: 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.step-btn:active {
+  background: #293142;
+  transform: scale(0.95);
+}
+
+.bpm-readout {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.bpm-value {
+  font-size: 34px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.bpm-unit {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  margin-top: 2px;
+}
+
+.bpm-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #252b39;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+  cursor: pointer;
+  border: 2px solid #0b0d11;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.tap-btn {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tap-btn:active {
+  transform: scale(0.95);
+  background: rgba(245, 166, 35, 0.3);
+}
+
+/* Sub-drawer (collapsible settings) */
+.sub-drawer {
+  margin-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.sub-drawer-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+
+.sub-drawer-summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary-preview {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.sub-drawer[open] .sub-drawer-summary {
+  margin-bottom: 12px;
+}
+
+.sub-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Controls */
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.compact-top {
+  margin-top: 10px;
+}
+
+.control-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--bg-stage);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.segmented.two-col {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.seg-btn {
+  padding: 9px 6px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+  line-height: 1.2;
+}
+
+.seg-btn.active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.metronome-card .seg-btn.active {
+  color: var(--accent-amber);
+}
+
+.trainer-card .seg-btn.active {
+  color: var(--accent-teal);
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip-btn {
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-stage);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+
+.chip-btn.active {
+  border-color: rgba(245, 166, 35, 0.55);
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.trainer-card .chip-btn.active {
+  border-color: rgba(45, 212, 191, 0.55);
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+}
+
+.control-row-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.inline-check input[type="checkbox"] {
+  accent-color: var(--accent-amber);
+  width: 16px;
+  height: 16px;
+}
+
+.volume-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 130px;
+  max-width: 180px;
+}
+
+/* Trainer Hero Stage */
+.trainer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.note-stage {
+  position: relative;
+  background: radial-gradient(circle at 50% 25%, rgba(45, 212, 191, 0.1), transparent 65%), var(--bg-stage);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 16px;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.2s ease;
+}
+
+.note-stage:active {
+  transform: scale(0.985);
+}
+
+.note-stage.pulse {
+  border-color: rgba(45, 212, 191, 0.75);
+}
+
+.stage-meta-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.range-pill {
+  color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+}
+
+.string-pill.highlight {
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+}
+
+.note-display-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+}
+
+.note-main {
+  font-size: 86px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-shadow: 0 6px 24px rgba(45, 212, 191, 0.22);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.note-main.pop {
+  transform: scale(1.08);
+}
+
+.note-alt {
+  margin-top: 4px;
+  min-height: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stage-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sync-progress-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sync-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.sync-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-amber));
+  transition: width 0.12s ease;
+}
+
+.sync-countdown-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-amber);
+}
+
+/* Action Buttons */
+.stage-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 8px;
+}
+
+.action-btn {
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  touch-action: manipulation;
+  transition: all 0.15s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.secondary-btn {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.secondary-btn.active {
+  border-color: rgba(45, 212, 191, 0.55);
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, var(--accent-teal), #14b8a6);
+  color: #071312;
+  border: none;
+  box-shadow: 0 4px 14px rgba(45, 212, 191, 0.3);
+}
+
+.primary-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Fretboard Panel */
+.fretboard-panel {
+  background: var(--bg-stage);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  overflow: hidden;
+  transition: max-height 0.22s ease, opacity 0.2s ease, padding 0.2s ease;
+}
+
+.fretboard-panel.collapsed {
+  display: none;
+}
+
+.fretboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fretboard-caption {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.fretboard-matches {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-teal);
+  font-family: var(--font-mono);
+}
+
+.fretboard-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.fretboard-svg-wrap {
+  min-width: 100%;
+}
+
+.fretboard-svg-wrap svg {
+  display: block;
+  height: auto;
+}
+
+/* Settings Blocks inside Trainer */
+.settings-block {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.block-header-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.range-summary-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-teal);
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compact-toggles {
+  margin-top: 4px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.toggle-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* Footer Stats & Timer */
+.footer-stats-card {
+  padding: 12px 15px;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timer-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.timer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.timer-dot.running {
+  background: #58cc02;
+  box-shadow: 0 0 8px rgba(88, 204, 2, 0.85);
+  animation: timerPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.timer-state-text {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+}
+
+.timer-state-text.running {
+  background: rgba(88, 204, 2, 0.16);
+  color: #7ee728;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 17px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.stat-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-subtle);
+}
+
+.timer-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-timer-btn {
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  background: var(--accent-teal-soft);
+  color: var(--accent-teal);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mini-timer-btn.running {
+  border-color: rgba(245, 166, 35, 0.45);
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.mini-timer-btn:active,
+.mini-reset-btn:active {
+  transform: scale(0.95);
+}
+
+.mini-reset-btn {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Header Streak Pill */
+.streak-pill {
+  border-color: rgba(255, 150, 0, 0.3);
+  color: #ffb020;
+}
+
+.streak-pill.checked {
+  border-color: rgba(88, 204, 2, 0.55);
+  background: rgba(88, 204, 2, 0.15);
+  color: #89e219;
+}
+
+.streak-pill.at-risk {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fb7185;
+}
+
+.streak-flame {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Check-in & Duolingo-style Streak Card */
+.checkin-card {
+  border-color: rgba(88, 204, 2, 0.18);
+}
+
+.streak-status-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.streak-status-badge.checked {
+  background: rgba(88, 204, 2, 0.18);
+  color: #89e219;
+}
+
+.streak-status-badge.at-risk {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fb7185;
+}
+
+.today-date-label {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.mascot-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-stage);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 12px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.mascot-banner[data-mood="checked"] {
+  border-color: rgba(88, 204, 2, 0.4);
+  background: linear-gradient(135deg, rgba(88, 204, 2, 0.12), rgba(16, 19, 26, 0.95));
+}
+
+.mascot-banner[data-mood="legend"] {
+  border-color: rgba(245, 166, 35, 0.5);
+  background: linear-gradient(135deg, rgba(245, 166, 35, 0.15), rgba(88, 204, 2, 0.08));
+}
+
+.mascot-banner[data-mood="at-risk"] {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.13), rgba(16, 19, 26, 0.95));
+}
+
+.mascot-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mascot-avatar.celebrate {
+  animation: mascotBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mascotBounce {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.16) translateY(-7px) rotate(-4deg); }
+  70% { transform: scale(0.96) translateY(1px) rotate(3deg); }
+  100% { transform: scale(1) translateY(0) rotate(0); }
+}
+
+.mascot-speech {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mascot-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.mascot-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.streak-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metric-box {
+  background: var(--bg-stage);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.metric-box.highlight-flame {
+  border-color: rgba(255, 150, 0, 0.3);
+  background: rgba(255, 150, 0, 0.06);
+}
+
+.metric-num {
+  font-size: 22px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.metric-box.highlight-flame .metric-num {
+  color: #ff9600;
+}
+
+.metric-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.checkin-action-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkin-memo-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-stage);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.checkin-memo-input::placeholder {
+  color: var(--text-muted);
+}
+
+.checkin-memo-input:focus {
+  border-color: rgba(88, 204, 2, 0.6);
+}
+
+.checkin-submit-btn {
+  height: 46px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: linear-gradient(135deg, #58cc02, #46a302);
+  color: #061402;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(88, 204, 2, 0.32);
+  touch-action: manipulation;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.checkin-submit-btn.ready-pulse {
+  animation: checkinPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes checkinPulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(88, 204, 2, 0.32); }
+  50% { box-shadow: 0 4px 22px rgba(88, 204, 2, 0.68); }
+}
+
+.checkin-submit-btn.append-mode {
+  background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+  color: #061412;
+  box-shadow: 0 4px 14px rgba(45, 212, 191, 0.25);
+}
+
+.checkin-submit-btn:active {
+  transform: scale(0.97);
+}
+
+.checkin-feedback {
+  font-size: 12px;
+  font-weight: 600;
+  color: #89e219;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: rgba(88, 204, 2, 0.1);
+}
+
+/* Monthly Calendar */
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.cal-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cal-month-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-cell-empty {
+  height: 36px;
+}
+
+.cal-day-btn {
+  position: relative;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--bg-stage);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.cal-day-btn:active {
+  transform: scale(0.93);
+}
+
+.cal-day-btn.is-future {
+  opacity: 0.35;
+}
+
+.cal-day-btn.is-today {
+  border-color: rgba(245, 166, 35, 0.75);
+  color: var(--text-primary);
+}
+
+.cal-day-btn.checked-1 {
+  background: rgba(88, 204, 2, 0.22);
+  color: #bef264;
+  border-color: rgba(88, 204, 2, 0.4);
+}
+
+.cal-day-btn.checked-2 {
+  background: rgba(88, 204, 2, 0.42);
+  color: #ecfccb;
+  border-color: rgba(88, 204, 2, 0.65);
+}
+
+.cal-day-btn.checked-3 {
+  background: linear-gradient(135deg, #58cc02, #22c55e);
+  color: #052e16;
+  font-weight: 800;
+  border-color: #86efac;
+}
+
+.cal-day-btn.selected {
+  box-shadow: 0 0 0 2px var(--accent-teal);
+}
+
+.cal-day-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-top: 1px;
+  opacity: 0.85;
+}
+
+/* Selected Day Log Detail */
+.day-detail-panel {
+  background: var(--bg-stage);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-detail-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.day-detail-stats {
+  font-size: 12px;
+  font-weight: 700;
+  color: #89e219;
+}
+
+.day-detail-body {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.day-memo-text {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.day-sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day-session-item {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.day-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.detail-action-btn {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.detail-action-btn.primary {
+  border-color: rgba(88, 204, 2, 0.45);
+  background: rgba(88, 204, 2, 0.14);
+  color: #89e219;
+}
+
+.detail-action-btn.danger {
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fb7185;
+}
+
+.backup-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.backup-btn {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.backup-btn:hover {
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+
+/* Tuner Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 12px;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.modal-desc {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.tuner-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tuner-string-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-stage);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tuner-string-btn.playing {
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-soft);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.25);
+}
+
+.tuner-str-num {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tuner-note {
+  font-size: 24px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+
+.tuner-hz {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.modal-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 360px) {
+  .note-main {
+    font-size: 72px;
+  }
+  .stage-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  #nextNoteBtn {
+    grid-column: span 2;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">BASS LAB</h1>
+          <p class="brand-sub">标准四弦贝斯 · E A D G</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="headerStreakBtn" class="icon-pill streak-pill" type="button" title="查看练琴打卡与连胜">
+          <span class="streak-flame" id="headerStreakIcon">🔥</span>
+          <span class="pill-text" id="headerStreakText">0 天</span>
+        </button>
+        <button id="wakeLockBtn" class="icon-pill" type="button" title="屏幕常亮开关" aria-pressed="false">
+          <span class="pill-indicator"></span>
+          <span class="pill-text">常亮</span>
+        </button>
+        <button id="tunerModalBtn" class="icon-pill" type="button" title="四弦定音参考">
+          <span class="pill-text">定音</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- SECTION 1: METRONOME MODULE -->
+      <section class="card metronome-card" id="metronomeSection" aria-label="节拍器">
+        <div class="card-header-row">
+          <div class="card-title-group">
+            <h2 class="card-title">节拍器</h2>
+            <span class="status-badge" id="metroStatusBadge">已停止</span>
+          </div>
+          <div class="header-controls">
+            <label class="switch" aria-label="节拍器开关">
+              <input type="checkbox" id="metroToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Always-visible compact beat & BPM bar -->
+        <div class="metro-core">
+          <div class="beat-leds" id="beatLeds" aria-label="当前节拍指示灯">
+            <!-- Dynamically populated per time signature -->
+          </div>
+
+          <div class="bpm-row">
+            <button class="step-btn" type="button" data-bpm-delta="-5" aria-label="BPM 减 5">-5</button>
+            <button class="step-btn" type="button" data-bpm-delta="-1" aria-label="BPM 减 1">-1</button>
+            <div class="bpm-readout">
+              <span class="bpm-value" id="bpmValue">80</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <button class="step-btn" type="button" data-bpm-delta="1" aria-label="BPM 加 1">+1</button>
+            <button class="step-btn" type="button" data-bpm-delta="5" aria-label="BPM 加 5">+5</button>
+          </div>
+
+          <div class="bpm-slider-row">
+            <input type="range" id="bpmSlider" min="30" max="240" value="80" step="1" aria-label="调节 BPM">
+            <button id="tapTempoBtn" class="tap-btn" type="button">TAP 测速</button>
+          </div>
+        </div>
+
+        <!-- Expandable Metronome Options -->
+        <details class="sub-drawer" id="metroDetails" open>
+          <summary class="sub-drawer-summary">
+            <span>拍号与音色设置</span>
+            <span class="summary-preview" id="metroSummaryPreview">4/4 · 木鱼</span>
+          </summary>
+          <div class="sub-drawer-body">
+            <div class="control-group">
+              <span class="control-label">拍号</span>
+              <div class="segmented" id="timeSigGroup" role="radiogroup" aria-label="拍号选择">
+                <button type="button" class="seg-btn" data-ts="2/4">2/4</button>
+                <button type="button" class="seg-btn" data-ts="3/4">3/4</button>
+                <button type="button" class="seg-btn active" data-ts="4/4">4/4</button>
+                <button type="button" class="seg-btn" data-ts="6/8">6/8</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">音色</span>
+              <div class="chip-grid" id="timbreGroup" role="radiogroup" aria-label="节拍器音色选择">
+                <button type="button" class="chip-btn active" data-timbre="woodblock">木鱼</button>
+                <button type="button" class="chip-btn" data-timbre="click">电子滴答</button>
+                <button type="button" class="chip-btn" data-timbre="rimshot">军鼓边击</button>
+                <button type="button" class="chip-btn" data-timbre="hihat">踩镲</button>
+                <button type="button" class="chip-btn" data-timbre="sub">低音闷拍</button>
+              </div>
+            </div>
+
+            <div class="control-row-inline">
+              <label class="inline-check">
+                <input type="checkbox" id="accentFirstBeat" checked>
+                <span>首拍重音强调</span>
+              </label>
+              <div class="volume-inline">
+                <span class="control-label">音量</span>
+                <input type="range" id="metroVolume" min="0" max="100" value="80" aria-label="节拍器音量">
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- SECTION 2: FRETBOARD MEMORIZATION MODULE (PRIMARY) -->
+      <section class="card trainer-card" id="trainerSection" aria-label="背指板训练">
+        <div class="card-header-row">
+          <div class="card-title-group">
+            <h2 class="card-title">背指板训练</h2>
+            <span class="primary-tag">核心</span>
+          </div>
+          <div class="header-controls">
+            <label class="switch" aria-label="背指板开关">
+              <input type="checkbox" id="trainerToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="trainerBody" class="trainer-body">
+          <!-- Giant Interactive Note Display Stage -->
+          <div class="note-stage" id="noteStage" role="button" tabindex="0" aria-label="当前题目音名，点击切换下一个音">
+            <div class="stage-meta-top">
+              <span class="meta-pill range-pill" id="activeRangeTag">0–12 品</span>
+              <span class="meta-pill string-pill" id="targetStringTag">任意弦</span>
+              <span class="meta-pill count-pill" id="practiceCountTag">第 1 题</span>
+            </div>
+
+            <div class="note-display-wrap">
+              <div class="note-main" id="noteMain">E</div>
+              <div class="note-alt" id="noteAlt" aria-hidden="true"></div>
+            </div>
+
+            <div class="stage-hint" id="stageHint">点此处或下方按钮出下一个音</div>
+
+            <!-- Metronome Countdown Progress Bar (visible in auto-sync mode) -->
+            <div class="sync-progress-wrap hidden" id="syncProgressWrap">
+              <div class="sync-progress-track">
+                <div class="sync-progress-fill" id="syncProgressFill"></div>
+              </div>
+              <span class="sync-countdown-text" id="syncCountdownText">等待节拍器启动</span>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="stage-actions">
+            <button type="button" class="action-btn secondary-btn" id="playRefToneBtn">
+              <span class="btn-icon">♪</span> 听参考音
+            </button>
+            <button type="button" class="action-btn secondary-btn" id="revealFretBtn" aria-pressed="false">
+              <span class="btn-icon">◎</span> 显示位置
+            </button>
+            <button type="button" class="action-btn primary-btn" id="nextNoteBtn">
+              下一个音 →
+            </button>
+          </div>
+
+          <!-- Interactive 4-String Bass Fretboard Visualizer -->
+          <div class="fretboard-panel collapsed" id="fretboardPanel">
+            <div class="fretboard-header">
+              <span class="fretboard-caption" id="fretboardCaption">品位对照（点击圆点可试听）</span>
+              <span class="fretboard-matches" id="fretboardMatches"></span>
+            </div>
+            <div class="fretboard-scroll" id="fretboardScroll">
+              <div id="fretboardSvgContainer" class="fretboard-svg-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Trigger Mode: Manual vs Follow Metronome -->
+          <div class="settings-block">
+            <div class="control-group">
+              <span class="control-label">出题方式</span>
+              <div class="segmented two-col" id="triggerModeGroup" role="radiogroup" aria-label="出题方式">
+                <button type="button" class="seg-btn active" data-mode="manual">点一下出一次（初期）</button>
+                <button type="button" class="seg-btn" data-mode="metronome">跟随节拍器（中期）</button>
+              </div>
+            </div>
+
+            <!-- Auto-change interval (only when following metronome) -->
+            <div class="control-group hidden" id="syncIntervalGroup">
+              <span class="control-label">换音频率</span>
+              <div class="chip-grid" id="changeEveryGroup" role="radiogroup" aria-label="跟随节拍器换音频率">
+                <button type="button" class="chip-btn" data-interval="1beat">每 1 拍</button>
+                <button type="button" class="chip-btn" data-interval="2beats">每 2 拍</button>
+                <button type="button" class="chip-btn active" data-interval="1bar">每 1 小节</button>
+                <button type="button" class="chip-btn" data-interval="2bars">每 2 小节</button>
+                <button type="button" class="chip-btn" data-interval="4bars">每 4 小节</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fret Range Switches (Explicit Requirement: Default 0-12, separate toggles for Full & 12-Max) -->
+          <div class="settings-block">
+            <div class="block-header-line">
+              <span class="control-label">品位范围（默认 0–12 品）</span>
+              <span class="range-summary-text" id="rangeSummaryText">当前：0–12 品</span>
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-title">全品位模式</span>
+                  <span class="toggle-desc">开启后覆盖 0 品到最高品（关闭则回到默认 0–12 品）</span>
+                </div>
+                <label class="switch" aria-label="全品位开关">
+                  <input type="checkbox" id="fullFretSwitch">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-title">12 品到最高品</span>
+                  <span class="toggle-desc">专攻高把位 12 品至最高品（关闭则回到默认 0–12 品）</span>
+                </div>
+                <label class="switch" aria-label="十二品到最高品开关">
+                  <input type="checkbox" id="highFretSwitch">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-group compact-top">
+              <span class="control-label">琴颈最高品数</span>
+              <div class="segmented" id="maxFretGroup" role="radiogroup" aria-label="最高品数">
+                <button type="button" class="seg-btn active" data-maxfret="20">20 品</button>
+                <button type="button" class="seg-btn" data-maxfret="21">21 品</button>
+                <button type="button" class="seg-btn" data-maxfret="22">22 品</button>
+                <button type="button" class="seg-btn" data-maxfret="24">24 品</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Fretboard Practice Settings -->
+          <details class="sub-drawer" id="trainerAdvanced">
+            <summary class="sub-drawer-summary">
+              <span>进阶出题设置（升降号 / 指定弦 / 八度）</span>
+              <span class="summary-preview" id="advancedSummaryPreview">全12音 · 任意弦</span>
+            </summary>
+            <div class="sub-drawer-body">
+              <div class="control-group">
+                <span class="control-label">音名池</span>
+                <div class="segmented two-col" id="notePoolGroup">
+                  <button type="button" class="seg-btn active" data-pool="chromatic">全 12 半音</button>
+                  <button type="button" class="seg-btn" data-pool="natural">仅自然音 (C D E F G A B)</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">升降号记法</span>
+                <div class="segmented" id="accidentalGroup">
+                  <button type="button" class="seg-btn active" data-acc="mixed">随机 #/♭</button>
+                  <button type="button" class="seg-btn" data-acc="sharp">仅升号 #</button>
+                  <button type="button" class="seg-btn" data-acc="flat">仅降号 ♭</button>
+                  <button type="button" class="seg-btn" data-acc="both">同显 #/♭</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">弦位要求</span>
+                <div class="chip-grid" id="stringFilterGroup">
+                  <button type="button" class="chip-btn active" data-str="any">不限弦</button>
+                  <button type="button" class="chip-btn" data-str="random">随机指定弦</button>
+                  <button type="button" class="chip-btn" data-str="E">仅 E 弦(4)</button>
+                  <button type="button" class="chip-btn" data-str="A">仅 A 弦(3)</button>
+                  <button type="button" class="chip-btn" data-str="D">仅 D 弦(2)</button>
+                  <button type="button" class="chip-btn" data-str="G">仅 G 弦(1)</button>
+                </div>
+              </div>
+
+              <div class="toggle-list compact-toggles">
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-title">显示精确八度（如 E1 / C#3）</span>
+                    <span class="toggle-desc">按所选品位实际音域出题，精确定位八度</span>
+                  </div>
+                  <label class="switch" aria-label="显示精确八度">
+                    <input type="checkbox" id="showOctaveSwitch">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-title">出题自动播放贝斯参考音</span>
+                    <span class="toggle-desc">边背指板边练相对/绝对音感</span>
+                  </div>
+                  <label class="switch" aria-label="自动播放参考音">
+                    <input type="checkbox" id="autoPlayToneSwitch">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
+                  <div class="toggle-info">
+                    <span class="toggle-title">跟随节拍器时末拍自动亮答案</span>
+                    <span class="toggle-desc">换音前的最后一拍自动展示指板位置核对</span>
+                  </div>
+                  <label class="switch" aria-label="末拍自动显示答案">
+                    <input type="checkbox" id="autoRevealLastBeatSwitch">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- SECTION 3: PRACTICE TIMER & SESSION STATS -->
+      <section class="card footer-stats-card" aria-label="练习统计">
+        <div class="stats-row">
+          <div class="stat-item timer-stat-item">
+            <span class="stat-label timer-label-row">
+              <span class="timer-dot" id="timerStatusDot" aria-hidden="true"></span>
+              <span>本次练习</span>
+              <span class="timer-state-text" id="timerStateText">已暂停</span>
+            </span>
+            <span class="stat-value" id="sessionTimer">00:00</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">已练音数</span>
+            <span class="stat-value" id="totalNotesStat">0</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="timer-btn-group">
+            <button type="button" class="mini-timer-btn" id="timerToggleBtn" aria-label="开始或暂停计时">开始</button>
+            <button type="button" class="mini-reset-btn" id="resetStatsBtn">重置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CHECK-IN LOG & DUOLINGO-STYLE STREAK -->
+      <section class="card checkin-card" id="checkinSection" aria-label="练琴打卡与连胜">
+        <div class="card-header-row">
+          <div class="card-title-group">
+            <h2 class="card-title">打卡与连胜</h2>
+            <span class="streak-status-badge" id="streakStatusBadge">今日未打卡</span>
+          </div>
+          <span class="today-date-label" id="todayDateLabel"></span>
+        </div>
+
+        <!-- Mascot Hero Banner (Bass Green Bird) -->
+        <div class="mascot-banner" id="mascotBanner" data-mood="idle">
+          <div class="mascot-avatar" id="mascotAvatar" aria-hidden="true"></div>
+          <div class="mascot-speech">
+            <div class="mascot-title" id="mascotTitle">今天还没摸贝斯哦</div>
+            <div class="mascot-subtitle" id="mascotSubtitle">练几分钟节拍器或背几个品位，点下面「今日打卡」开启你的连胜火焰！</div>
+          </div>
+        </div>
+
+        <!-- 3-Column Streak Metrics -->
+        <div class="streak-metrics-grid">
+          <div class="metric-box highlight-flame">
+            <span class="metric-num" id="currentStreakVal">0</span>
+            <span class="metric-label">🔥 当前连胜(天)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="longestStreakVal">0</span>
+            <span class="metric-label">🏆 最长连胜(天)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="totalDaysVal">0</span>
+            <span class="metric-label">📅 累计打卡(天)</span>
+          </div>
+        </div>
+
+        <!-- Quick Check-in Action Bar -->
+        <div class="checkin-action-bar">
+          <input
+            type="text"
+            id="checkinMemoInput"
+            class="checkin-memo-input"
+            maxlength="120"
+            placeholder="记一句今天练了啥（可选，如：80BPM 0-12品 / 爬格子）"
+            aria-label="今日练琴备注"
+          >
+          <button type="button" class="checkin-submit-btn" id="checkinSubmitBtn">
+            <span class="checkin-btn-icon">🔥</span>
+            <span id="checkinBtnText">今日打卡</span>
+          </button>
+          <div class="checkin-feedback hidden" id="checkinFeedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Collapsible Calendar & Daily Log History -->
+        <details class="sub-drawer" id="checkinHistoryDrawer" open>
+          <summary class="sub-drawer-summary">
+            <span>打卡日历与日志</span>
+            <span class="summary-preview" id="checkinHistorySummary">共 0 天记录</span>
+          </summary>
+          <div class="sub-drawer-body">
+            <div class="calendar-nav">
+              <button type="button" class="cal-nav-btn" id="calPrevMonthBtn" aria-label="上个月">‹</button>
+              <span class="cal-month-title" id="calMonthTitle">2026 年 12 月</span>
+              <button type="button" class="cal-nav-btn" id="calNextMonthBtn" aria-label="下个月">›</button>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="练琴打卡月历"></div>
+
+            <!-- Selected Date Detail Panel -->
+            <div class="day-detail-panel" id="dayDetailPanel">
+              <div class="day-detail-header">
+                <span class="day-detail-date" id="dayDetailDate">今日</span>
+                <span class="day-detail-stats" id="dayDetailStats">暂无记录</span>
+              </div>
+              <div class="day-detail-body" id="dayDetailBody"></div>
+              <div class="day-detail-actions" id="dayDetailActions"></div>
+            </div>
+
+            <!-- Data Export / Import Backup -->
+            <div class="backup-row">
+              <button type="button" class="backup-btn" id="exportLogBtn">导出打卡备份</button>
+              <button type="button" class="backup-btn" id="importLogBtn">导入恢复</button>
+              <input type="file" id="importLogFile" accept="application/json,.json" class="hidden">
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reference Tuner Modal (4-string open bass tones) -->
+  <div class="modal-backdrop hidden" id="tunerModal" role="dialog" aria-modal="true" aria-labelledby="tunerModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="tunerModalTitle">四弦标准定音参考</h3>
+        <button type="button" class="close-btn" id="closeTunerBtn" aria-label="关闭">✕</button>
+      </div>
+      <p class="modal-desc">点击任意琴弦播放合成贝斯标准音（含谐波，手机外放可听清低音）。再次点击停止。</p>
+      <div class="tuner-grid" id="tunerButtons">
+        <button type="button" class="tuner-string-btn" data-midi="28">
+          <span class="tuner-str-num">4 弦</span>
+          <span class="tuner-note">E1</span>
+          <span class="tuner-hz">41.2 Hz</span>
+        </button>
+        <button type="button" class="tuner-string-btn" data-midi="33">
+          <span class="tuner-str-num">3 弦</span>
+          <span class="tuner-note">A1</span>
+          <span class="tuner-hz">55.0 Hz</span>
+        </button>
+        <button type="button" class="tuner-string-btn" data-midi="38">
+          <span class="tuner-str-num">2 弦</span>
+          <span class="tuner-note">D2</span>
+          <span class="tuner-hz">73.4 Hz</span>
+        </button>
+        <button type="button" class="tuner-string-btn" data-midi="43">
+          <span class="tuner-str-num">1 弦</span>
+          <span class="tuner-note">G2</span>
+          <span class="tuner-hz">98.0 Hz</span>
+        </button>
+      </div>
+      <div class="modal-footer-row">
+        <label class="inline-check">
+          <input type="checkbox" id="tunerSustainSwitch" checked>
+          <span>持续发声模式（方便边拧弦钮边听）</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function (global) {
+  'use strict';
+
+  // Standard 4-string bass in TAB visual order (top = 1st string G, bottom = 4th string E)
+  const BASS_STRINGS = [
+    { id: 'G', num: 1, label: 'G弦 (1弦)', short: '1弦 G', openMidi: 43, gauge: 1.8 },
+    { id: 'D', num: 2, label: 'D弦 (2弦)', short: '2弦 D', openMidi: 38, gauge: 2.4 },
+    { id: 'A', num: 3, label: 'A弦 (3弦)', short: '3弦 A', openMidi: 33, gauge: 3.1 },
+    { id: 'E', num: 4, label: 'E弦 (4弦)', short: '4弦 E', openMidi: 28, gauge: 3.9 }
+  ];
+
+  const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const FLAT_NAMES  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const NATURAL_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const INLAY_SINGLE_FRETS = new Set([3, 5, 7, 9, 15, 17, 19, 21]);
+  const INLAY_DOUBLE_FRETS = new Set([12, 24]);
+
+  function getOctave(midi) {
+    return Math.floor(midi / 12) - 1;
+  }
+
+  function getPitchClass(midi) {
+    return ((midi % 12) + 12) % 12;
+  }
+
+  function getFretBounds(options) {
+    const maxFrets = options.maxFrets || 20;
+    if (options.fullFret) {
+      return { minFret: 0, maxFret: maxFrets, mode: 'full', label: `全品位 0–${maxFrets} 品` };
+    }
+    if (options.highFret) {
+      return { minFret: 12, maxFret: maxFrets, mode: 'high', label: `12–${maxFrets} 品` };
+    }
+    return { minFret: 0, maxFret: 12, mode: 'default', label: '0–12 品' };
+  }
+
+  function formatNoteDisplay(pitchClass, octave, accidentalMode, showOctave) {
+    const sharp = SHARP_NAMES[pitchClass];
+    const flat = FLAT_NAMES[pitchClass];
+    const isAccidental = sharp !== flat;
+    const octStr = showOctave && octave !== null ? String(octave) : '';
+
+    if (!isAccidental) {
+      return {
+        main: sharp + octStr,
+        alt: ''
+      };
+    }
+
+    if (accidentalMode === 'sharp') {
+      return {
+        main: sharp + octStr,
+        alt: `等音 ${flat}${octStr}`
+      };
+    }
+    if (accidentalMode === 'flat') {
+      return {
+        main: flat + octStr,
+        alt: `等音 ${sharp}${octStr}`
+      };
+    }
+    if (accidentalMode === 'both') {
+      return {
+        main: `${sharp}${octStr}`,
+        alt: `/ ${flat}${octStr}`
+      };
+    }
+    // mixed: randomly choose sharp or flat
+    const pickSharp = Math.random() < 0.5;
+    return {
+      main: (pickSharp ? sharp : flat) + octStr,
+      alt: ''
+    };
+  }
+
+  function pickRandomItem(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  /**
+   * Generates a valid fretboard memorization prompt within the standard 4-string bass range
+   * constrained strictly to the selected fret range and optional string filter.
+   */
+  function generateQuestion(options, previousKey) {
+    const bounds = getFretBounds(options);
+    const { minFret, maxFret } = bounds;
+    const notePool = options.notePool || 'chromatic'; // 'chromatic' | 'natural'
+    const stringFilter = options.stringFilter || 'any'; // 'any' | 'random' | 'E' | 'A' | 'D' | 'G'
+    const showOctave = Boolean(options.showOctave);
+    const accidentalMode = options.accidentalMode || 'mixed';
+
+    let targetString = null;
+    if (stringFilter === 'random') {
+      targetString = pickRandomItem(BASS_STRINGS);
+    } else if (stringFilter !== 'any') {
+      targetString = BASS_STRINGS.find(s => s.id === stringFilter) || null;
+    }
+
+    const activeStrings = targetString ? [targetString] : BASS_STRINGS;
+
+    // Collect all valid physical positions on the neck
+    const positions = [];
+    for (const str of activeStrings) {
+      for (let fret = minFret; fret <= maxFret; fret++) {
+        const midi = str.openMidi + fret;
+        const pc = getPitchClass(midi);
+        if (notePool === 'natural' && !NATURAL_PCS.has(pc)) {
+          continue;
+        }
+        positions.push({
+          stringId: str.id,
+          stringNum: str.num,
+          stringLabel: str.short,
+          fret,
+          midi,
+          pitchClass: pc,
+          octave: getOctave(midi)
+        });
+      }
+    }
+
+    // Group by target unit (exact MIDI if showOctave, otherwise pitchClass)
+    const groups = new Map();
+    for (const pos of positions) {
+      const key = showOctave ? `m:${pos.midi}` : `pc:${pos.pitchClass}`;
+      if (!groups.has(key)) {
+        groups.set(key, []);
+      }
+      groups.get(key).push(pos);
+    }
+
+    let candidateKeys = Array.from(groups.keys());
+    if (candidateKeys.length > 1 && previousKey) {
+      const filtered = candidateKeys.filter(k => k !== previousKey);
+      if (filtered.length > 0) {
+        candidateKeys = filtered;
+      }
+    }
+
+    const chosenKey = pickRandomItem(candidateKeys);
+    const matches = groups.get(chosenKey);
+    const sample = matches[0];
+    const display = formatNoteDisplay(
+      sample.pitchClass,
+      showOctave ? sample.octave : null,
+      accidentalMode,
+      showOctave
+    );
+
+    // Choose a representative MIDI note for audio playback (prefer middle of matches)
+    const sortedMidis = [...matches].sort((a, b) => a.midi - b.midi);
+    const referenceMidi = sortedMidis[Math.floor(sortedMidis.length / 2)].midi;
+
+    return {
+      key: chosenKey,
+      pitchClass: sample.pitchClass,
+      octave: showOctave ? sample.octave : null,
+      displayMain: display.main,
+      displayAlt: display.alt,
+      targetString,
+      bounds,
+      matches,
+      referenceMidi
+    };
+  }
+
+  /**
+   * Renders a crisp interactive SVG 4-string bass fretboard highlighting
+   * the active fret zone and all matching note positions.
+   */
+  function renderFretboardSVG(container, question, maxFrets, onDotClick) {
+    if (!container || !question) return;
+
+    const minActive = question.bounds.minFret;
+    const maxActive = question.bounds.maxFret;
+
+    // Determine visible fret span (keep it focused and legible on mobile!)
+    const startFret = question.bounds.mode === 'high' ? 12 : 0;
+    const endFret = question.bounds.mode === 'default' ? 12 : maxFrets;
+    const fretCount = endFret - startFret;
+
+    const leftPad = 42;
+    const rightPad = 18;
+    const topPad = 24;
+    const bottomPad = 26;
+    const fretWidth = fretCount <= 12 ? 36 : 30;
+    const stringSpacing = 26;
+    const boardHeight = stringSpacing * 3;
+    const svgWidth = leftPad + (fretCount + 1) * fretWidth + rightPad;
+    const svgHeight = topPad + boardHeight + bottomPad;
+
+    // Build quick lookup map for matches
+    const matchMap = new Map();
+    for (const m of question.matches) {
+      matchMap.set(`${m.stringId}:${m.fret}`, m);
+    }
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
+    svg.setAttribute('width', String(svgWidth));
+    svg.setAttribute('height', String(svgHeight));
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '四弦贝斯指板对照图');
+
+    function el(tag, attrs) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+      }
+      return node;
+    }
+
+    // Neck wood backdrop
+    const boardX = leftPad + fretWidth * 0.5;
+    const boardW = fretCount * fretWidth + fretWidth * 0.5;
+    svg.appendChild(el('rect', {
+      x: boardX,
+      y: topPad - 8,
+      width: boardW,
+      height: boardHeight + 16,
+      rx: 6,
+      fill: '#1b1f2a',
+      stroke: 'rgba(255,255,255,0.1)',
+      'stroke-width': 1
+    }));
+
+    // Active range highlight band
+    const activeStartX = leftPad + (minActive - startFret) * fretWidth;
+    const activeEndX = leftPad + (maxActive - startFret + 1) * fretWidth;
+    svg.appendChild(el('rect', {
+      x: Math.max(boardX, activeStartX),
+      y: topPad - 8,
+      width: Math.max(0, activeEndX - Math.max(boardX, activeStartX)),
+      height: boardHeight + 16,
+      rx: 4,
+      fill: 'rgba(45, 212, 191, 0.06)'
+    }));
+
+    // Fret wires, inlays & fret numbers
+    for (let f = startFret; f <= endFret; f++) {
+      const idx = f - startFret;
+      const centerX = leftPad + idx * fretWidth + fretWidth * 0.5;
+      const wireX = leftPad + (idx + 1) * fretWidth;
+
+      // Nut vs normal fret wire
+      if (f === 0) {
+        svg.appendChild(el('line', {
+          x1: wireX,
+          y1: topPad - 8,
+          x2: wireX,
+          y2: topPad + boardHeight + 8,
+          stroke: '#e2e8f0',
+          'stroke-width': 4
+        }));
+      } else {
+        svg.appendChild(el('line', {
+          x1: wireX,
+          y1: topPad - 8,
+          x2: wireX,
+          y2: topPad + boardHeight + 8,
+          stroke: f === 12 ? 'rgba(245, 166, 35, 0.55)' : 'rgba(255,255,255,0.16)',
+          'stroke-width': f === 12 ? 2 : 1.2
+        }));
+      }
+
+      // Fret inlays
+      if (INLAY_SINGLE_FRETS.has(f)) {
+        svg.appendChild(el('circle', {
+          cx: centerX,
+          cy: topPad + boardHeight / 2,
+          r: 4,
+          fill: 'rgba(255,255,255,0.16)'
+        }));
+      } else if (INLAY_DOUBLE_FRETS.has(f)) {
+        svg.appendChild(el('circle', {
+          cx: centerX,
+          cy: topPad + stringSpacing * 0.5,
+          r: 4,
+          fill: 'rgba(245,166,35,0.35)'
+        }));
+        svg.appendChild(el('circle', {
+          cx: centerX,
+          cy: topPad + stringSpacing * 2.5,
+          r: 4,
+          fill: 'rgba(245,166,35,0.35)'
+        }));
+      }
+
+      // Fret number labels
+      const showNum = f === 0 || f === 12 || f === endFret || f % 2 === 1 || f === 24;
+      if (showNum) {
+        const txt = el('text', {
+          x: centerX,
+          y: topPad + boardHeight + 21,
+          'text-anchor': 'middle',
+          fill: f === 12 ? '#f5a623' : '#7b8498',
+          'font-size': 10,
+          'font-weight': f === 12 || f === 0 ? '700' : '500',
+          'font-family': 'ui-monospace, Menlo, monospace'
+        });
+        txt.textContent = String(f);
+        svg.appendChild(txt);
+      }
+    }
+
+    // Bass Strings (G, D, A, E from top to bottom)
+    BASS_STRINGS.forEach((str, sIdx) => {
+      const y = topPad + sIdx * stringSpacing;
+      const isDimmedString = question.targetString && question.targetString.id !== str.id;
+
+      // String name on the far left
+      const label = el('text', {
+        x: 18,
+        y: y + 4,
+        'text-anchor': 'middle',
+        fill: isDimmedString ? '#4c5363' : '#cbd5e1',
+        'font-size': 12,
+        'font-weight': '700',
+        'font-family': 'ui-monospace, Menlo, monospace'
+      });
+      label.textContent = str.id;
+      svg.appendChild(label);
+
+      // String wire
+      svg.appendChild(el('line', {
+        x1: leftPad + fretWidth * 0.5,
+        y1: y,
+        x2: leftPad + (fretCount + 1) * fretWidth,
+        y2: y,
+        stroke: isDimmedString ? 'rgba(255,255,255,0.12)' : 'rgba(226,232,240,0.45)',
+        'stroke-width': str.gauge
+      }));
+    });
+
+    // Matching Note Dots (clickable to audition exact pitch!)
+    BASS_STRINGS.forEach((str, sIdx) => {
+      const y = topPad + sIdx * stringSpacing;
+      for (let f = startFret; f <= endFret; f++) {
+        const match = matchMap.get(`${str.id}:${f}`);
+        if (!match) continue;
+
+        const idx = f - startFret;
+        const cx = leftPad + idx * fretWidth + fretWidth * 0.5;
+        const g = el('g', { style: 'cursor: pointer;' });
+
+        const dot = el('circle', {
+          cx,
+          cy: y,
+          r: 10.5,
+          fill: f === 0 ? '#f5a623' : '#2dd4bf',
+          stroke: '#0b0d11',
+          'stroke-width': 2
+        });
+        g.appendChild(dot);
+
+        const dotText = el('text', {
+          x: cx,
+          y: y + 3.5,
+          'text-anchor': 'middle',
+          fill: '#071312',
+          'font-size': 9.5,
+          'font-weight': '800',
+          'font-family': 'ui-monospace, Menlo, monospace'
+        });
+        dotText.textContent = String(f);
+        g.appendChild(dotText);
+
+        g.addEventListener('click', (evt) => {
+          evt.stopPropagation();
+          if (typeof onDotClick === 'function') {
+            onDotClick(match);
+          }
+        });
+
+        svg.appendChild(g);
+      }
+    });
+
+    container.innerHTML = '';
+    container.appendChild(svg);
+  }
+
+  global.FretboardEngine = {
+    BASS_STRINGS,
+    SHARP_NAMES,
+    FLAT_NAMES,
+    getFretBounds,
+    generateQuestion,
+    renderFretboardSVG
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const TIME_SIGNATURES = {
+    '2/4': { beatsPerBar: 2, secondaryAccentBeat: -1, label: '2/4' },
+    '3/4': { beatsPerBar: 3, secondaryAccentBeat: -1, label: '3/4' },
+    '4/4': { beatsPerBar: 4, secondaryAccentBeat: -1, label: '4/4' },
+    '6/8': { beatsPerBar: 6, secondaryAccentBeat: 3, label: '6/8' }
+  };
+
+  const TIMBRE_LABELS = {
+    woodblock: '木鱼',
+    click: '电子滴答',
+    rimshot: '军鼓边击',
+    hihat: '踩镲',
+    sub: '低音闷拍'
+  };
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  class BassAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.noiseBuffer = null;
+
+      // Metronome state
+      this.isRunning = false;
+      this.bpm = 80;
+      this.timeSignature = '4/4';
+      this.timbre = 'woodblock';
+      this.accentFirst = true;
+      this.volume = 0.8;
+
+      // Lookahead scheduler parameters (Chris Wilson pattern)
+      this.lookaheadMs = 25;
+      this.scheduleAheadSec = 0.1;
+      this.timerId = null;
+      this.nextNoteTime = 0;
+      this.currentBeatInBar = 0;
+      this.totalBeatCount = 0;
+
+      // Listeners for beat events (UI + Fretboard sync)
+      this.onBeatCallback = null;
+
+      // Active tuner sustain node
+      this.sustainNodes = null;
+      this.sustainMidi = null;
+    }
+
+    ensureContext() {
+      if (!this.ctx) {
+        const AudioCtx = global.AudioContext || global.webkitAudioContext;
+        this.ctx = new AudioCtx();
+        this.noiseBuffer = this._createNoiseBuffer(this.ctx);
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      return this.ctx;
+    }
+
+    unlock() {
+      const ctx = this.ensureContext();
+      try {
+        const buffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch (_) {
+        // Ignore unlock errors on desktop browsers
+      }
+    }
+
+    _createNoiseBuffer(ctx) {
+      const length = Math.floor(ctx.sampleRate * 0.25);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    getTimeSigInfo() {
+      return TIME_SIGNATURES[this.timeSignature] || TIME_SIGNATURES['4/4'];
+    }
+
+    setBpm(bpm) {
+      const clamped = Math.max(30, Math.min(240, Math.round(bpm)));
+      this.bpm = clamped;
+      return clamped;
+    }
+
+    setTimeSignature(ts) {
+      if (TIME_SIGNATURES[ts]) {
+        this.timeSignature = ts;
+        if (this.currentBeatInBar >= TIME_SIGNATURES[ts].beatsPerBar) {
+          this.currentBeatInBar = 0;
+        }
+      }
+    }
+
+    setTimbre(timbre) {
+      if (TIMBRE_LABELS[timbre]) {
+        this.timbre = timbre;
+      }
+    }
+
+    setAccentFirst(enabled) {
+      this.accentFirst = Boolean(enabled);
+    }
+
+    setVolume(vol0to1) {
+      this.volume = Math.max(0, Math.min(1, vol0to1));
+    }
+
+    startMetronome() {
+      if (this.isRunning) return;
+      const ctx = this.ensureContext();
+      this.isRunning = true;
+      this.currentBeatInBar = 0;
+      this.totalBeatCount = 0;
+      this.nextNoteTime = ctx.currentTime + 0.04;
+
+      this.timerId = global.setInterval(() => this._scheduler(), this.lookaheadMs);
+    }
+
+    stopMetronome() {
+      if (!this.isRunning) return;
+      this.isRunning = false;
+      if (this.timerId !== null) {
+        global.clearInterval(this.timerId);
+        this.timerId = null;
+      }
+      this.currentBeatInBar = 0;
+      this.totalBeatCount = 0;
+    }
+
+    _scheduler() {
+      if (!this.isRunning || !this.ctx) return;
+      while (this.nextNoteTime < this.ctx.currentTime + this.scheduleAheadSec) {
+        const beatInBar = this.currentBeatInBar;
+        const beatTotal = this.totalBeatCount;
+        const time = this.nextNoteTime;
+        const tsInfo = this.getTimeSigInfo();
+
+        let accentLevel = 0; // 0 = normal, 1 = secondary, 2 = strong beat 1
+        if (beatInBar === 0 && this.accentFirst) {
+          accentLevel = 2;
+        } else if (beatInBar === tsInfo.secondaryAccentBeat && this.accentFirst) {
+          accentLevel = 1;
+        }
+
+        this._scheduleClickSound(time, accentLevel);
+
+        // Schedule UI / fretboard callback synced closely to actual audio time
+        const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
+        if (typeof this.onBeatCallback === 'function') {
+          global.setTimeout(() => {
+            if (!this.isRunning) return;
+            this.onBeatCallback({
+              beatInBar,
+              beatsPerBar: tsInfo.beatsPerBar,
+              totalBeatCount: beatTotal,
+              accentLevel
+            });
+          }, delayMs);
+        }
+
+        // Advance beat clock
+        const secondsPerBeat = 60.0 / this.bpm;
+        this.nextNoteTime += secondsPerBeat;
+        this.currentBeatInBar = (this.currentBeatInBar + 1) % tsInfo.beatsPerBar;
+        this.totalBeatCount += 1;
+      }
+    }
+
+    previewClick() {
+      const ctx = this.ensureContext();
+      this._scheduleClickSound(ctx.currentTime + 0.01, 2);
+    }
+
+    _scheduleClickSound(time, accentLevel) {
+      const ctx = this.ctx;
+      if (!ctx || this.volume <= 0.001) return;
+
+      const gainScale = this.volume * (accentLevel === 2 ? 1.0 : accentLevel === 1 ? 0.78 : 0.62);
+
+      switch (this.timbre) {
+        case 'woodblock':
+          this._synthWoodblock(ctx, time, accentLevel, gainScale);
+          break;
+        case 'click':
+          this._synthDigitalClick(ctx, time, accentLevel, gainScale);
+          break;
+        case 'rimshot':
+          this._synthRimshot(ctx, time, accentLevel, gainScale);
+          break;
+        case 'hihat':
+          this._synthHiHat(ctx, time, accentLevel, gainScale);
+          break;
+        case 'sub':
+          this._synthSubThump(ctx, time, accentLevel, gainScale);
+          break;
+        default:
+          this._synthWoodblock(ctx, time, accentLevel, gainScale);
+      }
+    }
+
+    _synthWoodblock(ctx, time, accentLevel, vol) {
+      const baseFreq = accentLevel === 2 ? 1050 : accentLevel === 1 ? 860 : 720;
+
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, time);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.85, time + 0.045);
+
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(baseFreq * 2.4, time);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(baseFreq * 1.15, time);
+      filter.Q.setValueAtTime(3.2, time);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 0.9, time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+
+      osc.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(time);
+      osc2.start(time);
+      osc.stop(time + 0.06);
+      osc2.stop(time + 0.06);
+    }
+
+    _synthDigitalClick(ctx, time, accentLevel, vol) {
+      const freq = accentLevel === 2 ? 1760 : accentLevel === 1 ? 1320 : 1046;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 0.7, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(time);
+      osc.stop(time + 0.045);
+    }
+
+    _synthRimshot(ctx, time, accentLevel, vol) {
+      // Short resonant body + crisp noise transient
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'triangle';
+      const bodyFreq = accentLevel === 2 ? 480 : 340;
+      osc.frequency.setValueAtTime(bodyFreq, time);
+      osc.frequency.exponentialRampToValueAtTime(bodyFreq * 0.48, time + 0.035);
+
+      oscGain.gain.setValueAtTime(vol * 0.65, time);
+      oscGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.05);
+
+      if (this.noiseBuffer) {
+        const noise = ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'bandpass';
+        hp.frequency.setValueAtTime(accentLevel === 2 ? 2600 : 1900, time);
+        hp.Q.setValueAtTime(1.8, time);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(vol * 0.75, time);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(time);
+        noise.stop(time + 0.04);
+      }
+    }
+
+    _synthHiHat(ctx, time, accentLevel, vol) {
+      if (!this.noiseBuffer) return;
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(accentLevel === 2 ? 6200 : 7800, time);
+
+      const gain = ctx.createGain();
+      const decay = accentLevel === 2 ? 0.095 : 0.045;
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 0.65, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+      noise.connect(hp);
+      hp.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start(time);
+      noise.stop(time + decay + 0.01);
+    }
+
+    _synthSubThump(ctx, time, accentLevel, vol) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const startF = accentLevel === 2 ? 190 : 135;
+      const endF = accentLevel === 2 ? 62 : 52;
+
+      osc.frequency.setValueAtTime(startF, time);
+      osc.frequency.exponentialRampToValueAtTime(endF, time + 0.07);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 0.95, time + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.095);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(time);
+      osc.stop(time + 0.1);
+    }
+
+    /**
+     * Warm electric bass pluck synth with harmonics so low E1 (41.2Hz)
+     * remains clearly audible even on small smartphone speakers.
+     */
+    playBassNote(midi, durationSec = 1.25) {
+      const ctx = this.ensureContext();
+      const now = ctx.currentTime + 0.005;
+      const freq = midiToFreq(midi);
+
+      const masterGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      // Low-pass filter envelope simulates fingerstyle bass pluck
+      filter.type = 'lowpass';
+      filter.Q.setValueAtTime(1.8, now);
+      filter.frequency.setValueAtTime(Math.min(1800, freq * 8), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 2.8), now + 0.28);
+
+      // Fundamental + warm sawtooth harmonics
+      const oscFund = ctx.createOscillator();
+      oscFund.type = 'triangle';
+      oscFund.frequency.setValueAtTime(freq, now);
+
+      const oscHarm = ctx.createOscillator();
+      oscHarm.type = 'sawtooth';
+      oscHarm.frequency.setValueAtTime(freq, now);
+
+      const oscOct = ctx.createOscillator();
+      oscOct.type = 'sine';
+      oscOct.frequency.setValueAtTime(freq * 2, now);
+
+      const fundGain = ctx.createGain();
+      fundGain.gain.value = 0.6;
+      const harmGain = ctx.createGain();
+      harmGain.gain.value = 0.28;
+      const octGain = ctx.createGain();
+      octGain.gain.value = 0.25;
+
+      masterGain.gain.setValueAtTime(0.0001, now);
+      masterGain.gain.linearRampToValueAtTime(0.55, now + 0.012);
+      masterGain.gain.exponentialRampToValueAtTime(0.28, now + 0.25);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+      oscFund.connect(fundGain);
+      oscHarm.connect(harmGain);
+      oscOct.connect(octGain);
+
+      fundGain.connect(filter);
+      harmGain.connect(filter);
+      octGain.connect(filter);
+
+      filter.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      oscFund.start(now);
+      oscHarm.start(now);
+      oscOct.start(now);
+
+      const stopAt = now + durationSec + 0.05;
+      oscFund.stop(stopAt);
+      oscHarm.stop(stopAt);
+      oscOct.stop(stopAt);
+    }
+
+    /**
+     * Continuous reference tone for open-string bass tuning.
+     */
+    toggleTunerTone(midi, sustain = true) {
+      if (!sustain) {
+        this.stopTunerTone();
+        this.playBassNote(midi, 2.2);
+        return null;
+      }
+
+      if (this.sustainMidi === midi) {
+        this.stopTunerTone();
+        return null;
+      }
+
+      this.stopTunerTone();
+      const ctx = this.ensureContext();
+      const now = ctx.currentTime + 0.01;
+      const freq = midiToFreq(midi);
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const osc3 = ctx.createOscillator();
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(freq, now);
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(freq * 2, now);
+
+      const g1 = ctx.createGain(); g1.gain.value = 0.55;
+      const g2 = ctx.createGain(); g2.gain.value = 0.22;
+      const g3 = ctx.createGain(); g3.gain.value = 0.28;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.max(320, freq * 4.5), now);
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.36, now + 0.08);
+
+      osc1.connect(g1); osc2.connect(g2); osc3.connect(g3);
+      g1.connect(filter); g2.connect(filter); g3.connect(filter);
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc3.start(now);
+
+      this.sustainNodes = { osc1, osc2, osc3, master };
+      this.sustainMidi = midi;
+      return midi;
+    }
+
+    stopTunerTone() {
+      if (!this.sustainNodes || !this.ctx) {
+        this.sustainNodes = null;
+        this.sustainMidi = null;
+        return;
+      }
+      const now = this.ctx.currentTime;
+      const { osc1, osc2, osc3, master } = this.sustainNodes;
+      try {
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc1.stop(now + 0.1);
+        osc2.stop(now + 0.1);
+        osc3.stop(now + 0.1);
+      } catch (_) {
+        // Ignore already stopped oscillators
+      }
+      this.sustainNodes = null;
+      this.sustainMidi = null;
+    }
+
+    /**
+     * Play a short cheerful major-triad bass-chime when completing a daily check-in.
+     */
+    playCheckinFanfare() {
+      const ctx = this.ensureContext();
+      const now = ctx.currentTime + 0.02;
+      // C4 - E4 - G4 - C5 bright pluck arpeggio
+      const notes = [60, 64, 67, 72];
+      notes.forEach((midi, idx) => {
+        const start = now + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(midiToFreq(midi), start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.24, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.4);
+      });
+    }
+  }
+
+  global.BassAudio = {
+    BassAudioEngine,
+    TIME_SIGNATURES,
+    TIMBRE_LABELS,
+    midiToFreq
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const CHECKIN_STORAGE_KEY = 'bass_lab_checkin_v1';
+
+  /**
+   * Formats a Date object as local YYYY-MM-DD (never UTC toISOString,
+   * avoiding off-by-one-day bugs in UTC+8 and other non-UTC timezones).
+   */
+  function getLocalDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseDateKey(dateKey) {
+    const parts = String(dateKey).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+  }
+
+  function addDays(dateKey, deltaDays) {
+    const dt = parseDateKey(dateKey);
+    if (!dt) return dateKey;
+    dt.setDate(dt.getDate() + deltaDays);
+    return getLocalDateKey(dt);
+  }
+
+  function isValidDateKey(dateKey) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(dateKey)) && parseDateKey(dateKey) !== null;
+  }
+
+  function formatDurationShort(totalSeconds) {
+    const sec = Math.max(0, Math.round(totalSeconds || 0));
+    const hrs = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    const remSec = sec % 60;
+    if (hrs > 0) {
+      return `${hrs}小时${mins > 0 ? mins + '分' : ''}`;
+    }
+    if (mins > 0) {
+      return `${mins}分${remSec > 0 ? remSec + '秒' : ''}`;
+    }
+    return `${remSec}秒`;
+  }
+
+  function createEmptyStore() {
+    return {
+      version: 1,
+      days: {} // { 'YYYY-MM-DD': { seconds: 0, notes: 0, memo: '', sessions: [...] } }
+    };
+  }
+
+  function sanitizeStore(raw) {
+    const store = createEmptyStore();
+    if (!raw || typeof raw !== 'object' || !raw.days || typeof raw.days !== 'object') {
+      return store;
+    }
+    for (const [k, v] of Object.entries(raw.days)) {
+      if (!isValidDateKey(k) || !v || typeof v !== 'object') continue;
+      store.days[k] = {
+        seconds: Math.max(0, Math.round(Number(v.seconds) || 0)),
+        notes: Math.max(0, Math.round(Number(v.notes) || 0)),
+        memo: typeof v.memo === 'string' ? v.memo.slice(0, 300) : '',
+        sessions: Array.isArray(v.sessions)
+          ? v.sessions.slice(-30).map((s) => ({
+              time: typeof s.time === 'string' ? s.time : '',
+              seconds: Math.max(0, Math.round(Number(s.seconds) || 0)),
+              notes: Math.max(0, Math.round(Number(s.notes) || 0)),
+              bpm: Number(s.bpm) || 0,
+              range: typeof s.range === 'string' ? s.range : '',
+              memo: typeof s.memo === 'string' ? s.memo.slice(0, 200) : ''
+            }))
+          : [],
+        updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : ''
+      };
+    }
+    return store;
+  }
+
+  function loadStore() {
+    try {
+      const raw = global.localStorage.getItem(CHECKIN_STORAGE_KEY);
+      if (!raw) return createEmptyStore();
+      return sanitizeStore(JSON.parse(raw));
+    } catch (_) {
+      return createEmptyStore();
+    }
+  }
+
+  function saveStore(store) {
+    try {
+      global.localStorage.setItem(CHECKIN_STORAGE_KEY, JSON.stringify(store));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /**
+   * Computes Duolingo-style streak metrics from checked-in dates.
+   * - If today is checked in: streak counts backward from today; status = 'checked' (or 'legend' if >= 7)
+   * - If today is NOT checked in, but yesterday IS: streak is still alive ('at-risk'), waiting for today's check-in!
+   * - Otherwise: currentStreak = 0, status = 'idle'
+   */
+  function computeStreakStats(store, todayKey = getLocalDateKey()) {
+    const days = (store && store.days) || {};
+    const checkedKeys = Object.keys(days).filter(isValidDateKey).sort();
+    const checkedSet = new Set(checkedKeys);
+
+    const checkedToday = checkedSet.has(todayKey);
+    const yesterdayKey = addDays(todayKey, -1);
+    const checkedYesterday = checkedSet.has(yesterdayKey);
+
+    let currentStreak = 0;
+    let atRisk = false;
+
+    if (checkedToday) {
+      let cursor = todayKey;
+      while (checkedSet.has(cursor)) {
+        currentStreak += 1;
+        cursor = addDays(cursor, -1);
+      }
+    } else if (checkedYesterday) {
+      atRisk = true;
+      let cursor = yesterdayKey;
+      while (checkedSet.has(cursor)) {
+        currentStreak += 1;
+        cursor = addDays(cursor, -1);
+      }
+    }
+
+    // Compute longest consecutive streak across all history
+    let longestStreak = 0;
+    let run = 0;
+    let prevKey = null;
+    for (const key of checkedKeys) {
+      if (prevKey && addDays(prevKey, 1) === key) {
+        run += 1;
+      } else {
+        run = 1;
+      }
+      if (run > longestStreak) longestStreak = run;
+      prevKey = key;
+    }
+
+    // All-time totals
+    let totalSeconds = 0;
+    let totalNotes = 0;
+    for (const key of checkedKeys) {
+      totalSeconds += days[key].seconds || 0;
+      totalNotes += days[key].notes || 0;
+    }
+
+    let mood = 'idle';
+    if (checkedToday) {
+      mood = currentStreak >= 7 ? 'legend' : 'checked';
+    } else if (atRisk) {
+      mood = 'at-risk';
+    }
+
+    return {
+      todayKey,
+      checkedToday,
+      atRisk,
+      currentStreak,
+      longestStreak,
+      totalDays: checkedKeys.length,
+      totalSeconds,
+      totalNotes,
+      mood
+    };
+  }
+
+  /**
+   * Returns a witty Duolingo-green-bird-style message for the current streak mood.
+   */
+  function getMascotCopy(stats) {
+    if (stats.mood === 'legend') {
+      return {
+        title: `已连续练琴 ${stats.currentStreak} 天 · 节奏大师！`,
+        subtitle: '火焰熊熊燃烧！小绿鸟已戴上皇冠为你鼓掌，明天继续守住金焰！'
+      };
+    }
+    if (stats.mood === 'checked') {
+      if (stats.currentStreak === 1) {
+        return {
+          title: '今日打卡成功 · 连胜开启！',
+          subtitle: '迈出第一步最难也最酷，明天记得回来点亮第 2 天火焰！'
+        };
+      }
+      return {
+        title: `已连续练琴 ${stats.currentStreak} 天！`,
+        subtitle: '太自律了！低音Groove正在肌肉记忆里生根发芽，明天继续！'
+      };
+    }
+    if (stats.mood === 'at-risk') {
+      return {
+        title: `${stats.currentStreak} 天连胜危在旦夕！`,
+        subtitle: '小绿鸟正隔着屏幕盯你 👀 今天摸 1 分钟贝斯打卡就能保住连胜！'
+      };
+    }
+    if (stats.totalDays > 0) {
+      return {
+        title: '连胜熄火了，今天重新点燃！',
+        subtitle: `你曾创下最长 ${stats.longestStreak} 天纪录，拿起贝斯再刷一次新高吧！`
+      };
+    }
+    return {
+      title: '今天还没摸贝斯哦',
+      subtitle: '练几分钟节拍器或背几个品位，点下面「今日打卡」开启你的连胜火焰！'
+    };
+  }
+
+  /**
+   * Records a check-in or appends a practice session to the given dateKey.
+   */
+  function recordCheckin(store, dateKey, payload = {}) {
+    if (!isValidDateKey(dateKey)) return store;
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const addSec = Math.max(0, Math.round(Number(payload.seconds) || 0));
+    const addNotes = Math.max(0, Math.round(Number(payload.notes) || 0));
+    const memo = typeof payload.memo === 'string' ? payload.memo.trim().slice(0, 200) : '';
+    const bpm = Number(payload.bpm) || 0;
+    const range = typeof payload.range === 'string' ? payload.range : '';
+
+    if (!store.days[dateKey]) {
+      store.days[dateKey] = {
+        seconds: 0,
+        notes: 0,
+        memo: '',
+        sessions: [],
+        updatedAt: now.toISOString()
+      };
+    }
+
+    const entry = store.days[dateKey];
+    entry.seconds += addSec;
+    entry.notes += addNotes;
+    if (memo) {
+      entry.memo = entry.memo ? `${entry.memo}；${memo}`.slice(0, 300) : memo;
+    }
+    entry.sessions.push({
+      time: payload.time || timeStr,
+      seconds: addSec,
+      notes: addNotes,
+      bpm,
+      range,
+      memo
+    });
+    if (entry.sessions.length > 30) {
+      entry.sessions = entry.sessions.slice(-30);
+    }
+    entry.updatedAt = now.toISOString();
+    return store;
+  }
+
+  function updateDayMemo(store, dateKey, memoText) {
+    if (!store.days[dateKey]) return store;
+    store.days[dateKey].memo = String(memoText || '').trim().slice(0, 300);
+    store.days[dateKey].updatedAt = new Date().toISOString();
+    return store;
+  }
+
+  function deleteDayLog(store, dateKey) {
+    if (store.days[dateKey]) {
+      delete store.days[dateKey];
+    }
+    return store;
+  }
+
+  /**
+   * Renders the custom inline SVG Bass Green Bird mascot ("贝斯小绿鸟")
+   * with expressions tailored to streak mood: 'idle' | 'at-risk' | 'checked' | 'legend'.
+   */
+  function getMascotSVG(mood) {
+    const isLegend = mood === 'legend';
+    const isChecked = mood === 'checked' || isLegend;
+    const isRisk = mood === 'at-risk';
+
+    const bodyColor = isRisk ? '#65a30d' : '#58cc02';
+    const bellyColor = isRisk ? '#bef264' : '#89e219';
+    const glowColor = isLegend
+      ? 'rgba(245, 166, 35, 0.35)'
+      : isChecked
+        ? 'rgba(88, 204, 2, 0.28)'
+        : isRisk
+          ? 'rgba(244, 63, 94, 0.28)'
+          : 'rgba(45, 212, 191, 0.14)';
+
+    // Eyes by mood
+    let eyesSvg = '';
+    if (isChecked) {
+      // Happy curved / beaming eyes
+      eyesSvg = `
+        <path d="M26 37 Q32 30 38 37" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M46 37 Q52 30 58 37" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="24" cy="43" r="3" fill="#ff7ab6" opacity="0.7"/>
+        <circle cx="60" cy="43" r="3" fill="#ff7ab6" opacity="0.7"/>
+      `;
+    } else if (isRisk) {
+      // Intense staring Duolingo eyes!
+      eyesSvg = `
+        <circle cx="32" cy="36" r="7.5" fill="#ffffff"/>
+        <circle cx="52" cy="36" r="7.5" fill="#ffffff"/>
+        <circle cx="33.5" cy="36.5" r="3.8" fill="#111827"/>
+        <circle cx="50.5" cy="36.5" r="3.8" fill="#111827"/>
+        <circle cx="35" cy="34.5" r="1.3" fill="#ffffff"/>
+        <circle cx="52" cy="34.5" r="1.3" fill="#ffffff"/>
+        <path d="M24 27 L38 31" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 27 L46 31" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+      `;
+    } else {
+      // Curious cute eyes
+      eyesSvg = `
+        <circle cx="32" cy="36" r="7" fill="#ffffff"/>
+        <circle cx="52" cy="36" r="7" fill="#ffffff"/>
+        <circle cx="33" cy="36" r="3.6" fill="#111827"/>
+        <circle cx="53" cy="36" r="3.6" fill="#111827"/>
+        <circle cx="34.5" cy="34.2" r="1.4" fill="#ffffff"/>
+        <circle cx="54.5" cy="34.2" r="1.4" fill="#ffffff"/>
+      `;
+    }
+
+    const crownSvg = isLegend
+      ? `<path d="M30 16 L34 6 L42 13 L50 6 L54 16 Z" fill="#f5a623" stroke="#fef08a" stroke-width="1.4" stroke-linejoin="round"/>`
+      : '';
+
+    const flameSvg = isChecked
+      ? `<g transform="translate(62, 10)">
+           <path d="M9 22 C3 22 1 16 4 11 C5 9 8 7 8 2 C12 5 15 9 15 14 C15 18.5 12.5 22 9 22 Z" fill="${isLegend ? '#f5a623' : '#ff9600'}"/>
+           <path d="M9 20 C6.5 20 5.5 17 7 14 C7.5 13 9 11.5 9 9.5 C11 11.5 12 13.5 12 16 C12 18.5 10.8 20 9 20 Z" fill="#fde047"/>
+         </g>`
+      : isRisk
+        ? `<g transform="translate(63, 12)">
+             <circle cx="8" cy="8" r="8" fill="#f43f5e"/>
+             <text x="8" y="12.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">!</text>
+           </g>`
+        : '';
+
+    return `
+      <svg viewBox="0 0 88 88" width="68" height="68" role="img" aria-label="贝斯小绿鸟吉祥物">
+        <circle cx="42" cy="46" r="36" fill="${glowColor}"/>
+        ${crownSvg}
+        <!-- Ears / tufts -->
+        <path d="M22 28 L17 15 L31 22 Z" fill="${bodyColor}"/>
+        <path d="M62 28 L67 15 L53 22 Z" fill="${bodyColor}"/>
+        <!-- Main owl body -->
+        <ellipse cx="42" cy="48" rx="25" ry="27" fill="${bodyColor}"/>
+        <!-- Belly -->
+        <ellipse cx="42" cy="56" rx="16" ry="15" fill="${bellyColor}"/>
+        <!-- Eyes -->
+        ${eyesSvg}
+        <!-- Beak -->
+        <path d="M38 43 L46 43 L42 49 Z" fill="#f5a623"/>
+        <!-- Tiny Electric Bass across chest! -->
+        <g transform="rotate(-22 42 57)">
+          <!-- Neck & Headstock -->
+          <rect x="44" y="54" width="30" height="4.2" rx="1.5" fill="#d6b48c"/>
+          <path d="M72 52 L80 53 L79 59.5 L72 58.5 Z" fill="#2dd4bf"/>
+          <!-- Bass Body -->
+          <path d="M24 51 C29 47 39 48 45 52 L45 60 C39 64 28 65 23 60 C20 57 21 53 24 51 Z" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.2"/>
+          <rect x="33" y="53.5" width="7" height="5" rx="1" fill="#0f172a"/>
+          <!-- 4 tiny strings -->
+          <line x1="27" y1="55" x2="73" y2="55" stroke="#f8fafc" stroke-width="0.6" opacity="0.85"/>
+          <line x1="27" y1="57" x2="73" y2="57" stroke="#f8fafc" stroke-width="0.7" opacity="0.85"/>
+        </g>
+        <!-- Little wing holding bass -->
+        <ellipse cx="21" cy="53" rx="6" ry="9" transform="rotate(18 21 53)" fill="#46a302"/>
+        <!-- Feet -->
+        <ellipse cx="34" cy="74" rx="5.5" ry="3" fill="#f5a623"/>
+        <ellipse cx="50" cy="74" rx="5.5" ry="3" fill="#f5a623"/>
+        ${flameSvg}
+      </svg>
+    `;
+  }
+
+  /**
+   * Builds calendar grid metadata for a given year & month (month is 0-indexed: 0..11).
+   * Week starts on Monday (一..日).
+   */
+  function buildMonthCalendar(year, monthIndex, store, todayKey = getLocalDateKey()) {
+    const firstDay = new Date(year, monthIndex, 1);
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+    // Convert Sunday=0..Saturday=6 into Monday=0..Sunday=6
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysMap = (store && store.days) || {};
+
+    const cells = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push({ empty: true });
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const record = daysMap[dateKey] || null;
+      const checked = Boolean(record);
+      const prevChecked = Boolean(daysMap[addDays(dateKey, -1)]);
+      const nextChecked = Boolean(daysMap[addDays(dateKey, 1)]);
+
+      // Intensity 0..3 based on practice time (minutes)
+      let intensity = 0;
+      if (checked) {
+        const mins = (record.seconds || 0) / 60;
+        if (mins >= 25) intensity = 3;
+        else if (mins >= 10) intensity = 2;
+        else intensity = 1;
+      }
+
+      cells.push({
+        empty: false,
+        day,
+        dateKey,
+        checked,
+        intensity,
+        isToday: dateKey === todayKey,
+        isFuture: dateKey > todayKey,
+        connectLeft: checked && prevChecked,
+        connectRight: checked && nextChecked,
+        record
+      });
+    }
+
+    return {
+      year,
+      monthIndex,
+      label: `${year} 年 ${monthIndex + 1} 月`,
+      cells
+    };
+  }
+
+  global.CheckinEngine = {
+    CHECKIN_STORAGE_KEY,
+    getLocalDateKey,
+    parseDateKey,
+    addDays,
+    isValidDateKey,
+    formatDurationShort,
+    createEmptyStore,
+    sanitizeStore,
+    loadStore,
+    saveStore,
+    computeStreakStats,
+    getMascotCopy,
+    recordCheckin,
+    updateDayMemo,
+    deleteDayLog,
+    getMascotSVG,
+    buildMonthCalendar
+  };
+})(window);
+
+  </script>
+  <script>
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'bass_lab_prefs_v1';
+  const IDLE_PAUSE_MS = 60 * 1000;
+  const { BassAudioEngine, TIME_SIGNATURES, TIMBRE_LABELS } = global.BassAudio;
+  const { generateQuestion, renderFretboardSVG, getFretBounds } = global.FretboardEngine;
+  const Checkin = global.CheckinEngine;
+
+  const DEFAULT_PREFS = {
+    bpm: 80,
+    timeSignature: '4/4',
+    timbre: 'woodblock',
+    accentFirst: true,
+    volume: 80,
+    trainerEnabled: true,
+    triggerMode: 'manual',      // 'manual' | 'metronome'
+    changeEvery: '1bar',        // '1beat' | '2beats' | '1bar' | '2bars' | '4bars'
+    fullFret: false,            // switch 1: 0 - maxFrets
+    highFret: false,            // switch 2: 12 - maxFrets
+    maxFrets: 20,               // 20 | 21 | 22 | 24
+    notePool: 'chromatic',      // 'chromatic' | 'natural'
+    accidentalMode: 'mixed',    // 'mixed' | 'sharp' | 'flat' | 'both'
+    stringFilter: 'any',        // 'any' | 'random' | 'E' | 'A' | 'D' | 'G'
+    showOctave: false,
+    autoPlayTone: false,
+    autoRevealLastBeat: false
+  };
+
+  function loadPrefs() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_PREFS };
+      return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+    } catch (_) {
+      return { ...DEFAULT_PREFS };
+    }
+  }
+
+  function savePrefs(prefs) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
+  const prefs = loadPrefs();
+  const audio = new BassAudioEngine();
+
+  // Runtime state
+  let currentQuestion = null;
+  let manualFretVisible = false;
+  let tempAutoRevealVisible = false;
+  let practiceCount = 0;
+  let tapTimestamps = [];
+  let wakeLockSentinel = null;
+  let wakeLockDesired = false;
+
+  // Practice Timer state (wall-clock accurate, clean start/pause/reset)
+  let sessionElapsedMs = 0;
+  let timerRunning = false;
+  let timerStartedAt = 0;
+  let timerIntervalId = null;
+  let lastManualActivityAt = 0;
+  let manualPaused = false;
+
+  // Check-in & Streak state
+  let checkinStore = Checkin.loadStore();
+  let checkedInSessionSeconds = 0;
+  let checkedInSessionNotes = 0;
+  const initialToday = new Date();
+  let calendarYear = initialToday.getFullYear();
+  let calendarMonth = initialToday.getMonth();
+  let selectedDateKey = Checkin.getLocalDateKey(initialToday);
+  let checkinFeedbackTimer = null;
+
+  // DOM References
+  const dom = {
+    headerStreakBtn: document.getElementById('headerStreakBtn'),
+    headerStreakIcon: document.getElementById('headerStreakIcon'),
+    headerStreakText: document.getElementById('headerStreakText'),
+    wakeLockBtn: document.getElementById('wakeLockBtn'),
+    tunerModalBtn: document.getElementById('tunerModalBtn'),
+    tunerModal: document.getElementById('tunerModal'),
+    closeTunerBtn: document.getElementById('closeTunerBtn'),
+    tunerButtons: document.getElementById('tunerButtons'),
+    tunerSustainSwitch: document.getElementById('tunerSustainSwitch'),
+
+    // Metronome
+    metroToggle: document.getElementById('metroToggle'),
+    metroStatusBadge: document.getElementById('metroStatusBadge'),
+    beatLeds: document.getElementById('beatLeds'),
+    bpmValue: document.getElementById('bpmValue'),
+    bpmSlider: document.getElementById('bpmSlider'),
+    tapTempoBtn: document.getElementById('tapTempoBtn'),
+    metroSummaryPreview: document.getElementById('metroSummaryPreview'),
+    timeSigGroup: document.getElementById('timeSigGroup'),
+    timbreGroup: document.getElementById('timbreGroup'),
+    accentFirstBeat: document.getElementById('accentFirstBeat'),
+    metroVolume: document.getElementById('metroVolume'),
+
+    // Trainer
+    trainerToggle: document.getElementById('trainerToggle'),
+    trainerBody: document.getElementById('trainerBody'),
+    noteStage: document.getElementById('noteStage'),
+    activeRangeTag: document.getElementById('activeRangeTag'),
+    targetStringTag: document.getElementById('targetStringTag'),
+    practiceCountTag: document.getElementById('practiceCountTag'),
+    noteMain: document.getElementById('noteMain'),
+    noteAlt: document.getElementById('noteAlt'),
+    stageHint: document.getElementById('stageHint'),
+    syncProgressWrap: document.getElementById('syncProgressWrap'),
+    syncProgressFill: document.getElementById('syncProgressFill'),
+    syncCountdownText: document.getElementById('syncCountdownText'),
+
+    playRefToneBtn: document.getElementById('playRefToneBtn'),
+    revealFretBtn: document.getElementById('revealFretBtn'),
+    nextNoteBtn: document.getElementById('nextNoteBtn'),
+
+    fretboardPanel: document.getElementById('fretboardPanel'),
+    fretboardCaption: document.getElementById('fretboardCaption'),
+    fretboardMatches: document.getElementById('fretboardMatches'),
+    fretboardSvgContainer: document.getElementById('fretboardSvgContainer'),
+
+    triggerModeGroup: document.getElementById('triggerModeGroup'),
+    syncIntervalGroup: document.getElementById('syncIntervalGroup'),
+    changeEveryGroup: document.getElementById('changeEveryGroup'),
+
+    rangeSummaryText: document.getElementById('rangeSummaryText'),
+    fullFretSwitch: document.getElementById('fullFretSwitch'),
+    highFretSwitch: document.getElementById('highFretSwitch'),
+    maxFretGroup: document.getElementById('maxFretGroup'),
+
+    advancedSummaryPreview: document.getElementById('advancedSummaryPreview'),
+    notePoolGroup: document.getElementById('notePoolGroup'),
+    accidentalGroup: document.getElementById('accidentalGroup'),
+    stringFilterGroup: document.getElementById('stringFilterGroup'),
+    showOctaveSwitch: document.getElementById('showOctaveSwitch'),
+    autoPlayToneSwitch: document.getElementById('autoPlayToneSwitch'),
+    autoRevealLastBeatSwitch: document.getElementById('autoRevealLastBeatSwitch'),
+
+    // Stats & Timer
+    sessionTimer: document.getElementById('sessionTimer'),
+    timerStatusDot: document.getElementById('timerStatusDot'),
+    timerStateText: document.getElementById('timerStateText'),
+    timerToggleBtn: document.getElementById('timerToggleBtn'),
+    totalNotesStat: document.getElementById('totalNotesStat'),
+    resetStatsBtn: document.getElementById('resetStatsBtn'),
+
+    // Check-in & Streak
+    checkinSection: document.getElementById('checkinSection'),
+    streakStatusBadge: document.getElementById('streakStatusBadge'),
+    todayDateLabel: document.getElementById('todayDateLabel'),
+    mascotBanner: document.getElementById('mascotBanner'),
+    mascotAvatar: document.getElementById('mascotAvatar'),
+    mascotTitle: document.getElementById('mascotTitle'),
+    mascotSubtitle: document.getElementById('mascotSubtitle'),
+    currentStreakVal: document.getElementById('currentStreakVal'),
+    longestStreakVal: document.getElementById('longestStreakVal'),
+    totalDaysVal: document.getElementById('totalDaysVal'),
+    checkinMemoInput: document.getElementById('checkinMemoInput'),
+    checkinSubmitBtn: document.getElementById('checkinSubmitBtn'),
+    checkinBtnText: document.getElementById('checkinBtnText'),
+    checkinFeedback: document.getElementById('checkinFeedback'),
+    checkinHistorySummary: document.getElementById('checkinHistorySummary'),
+    calPrevMonthBtn: document.getElementById('calPrevMonthBtn'),
+    calNextMonthBtn: document.getElementById('calNextMonthBtn'),
+    calMonthTitle: document.getElementById('calMonthTitle'),
+    calendarGrid: document.getElementById('calendarGrid'),
+    dayDetailDate: document.getElementById('dayDetailDate'),
+    dayDetailStats: document.getElementById('dayDetailStats'),
+    dayDetailBody: document.getElementById('dayDetailBody'),
+    dayDetailActions: document.getElementById('dayDetailActions'),
+    exportLogBtn: document.getElementById('exportLogBtn'),
+    importLogBtn: document.getElementById('importLogBtn'),
+    importLogFile: document.getElementById('importLogFile')
+  };
+
+  /* -------------------- Session Timer (Bug-fixed Wall-Clock Engine) -------------------- */
+  function getSessionSeconds() {
+    const runningMs = timerRunning ? Math.max(0, Date.now() - timerStartedAt) : 0;
+    return Math.floor((sessionElapsedMs + runningMs) / 1000);
+  }
+
+  function startTimer() {
+    if (timerRunning) return;
+    timerRunning = true;
+    manualPaused = false;
+    timerStartedAt = Date.now();
+    if (!timerIntervalId) {
+      timerIntervalId = global.setInterval(tickSessionTimer, 250);
+    }
+    updateTimerStatusUI();
+    renderSessionTimer();
+  }
+
+  function pauseTimer(isManual = false) {
+    if (timerRunning) {
+      sessionElapsedMs += Math.max(0, Date.now() - timerStartedAt);
+      timerRunning = false;
+      timerStartedAt = 0;
+    }
+    if (timerIntervalId !== null) {
+      global.clearInterval(timerIntervalId);
+      timerIntervalId = null;
+    }
+    if (isManual) {
+      manualPaused = true;
+    }
+    updateTimerStatusUI();
+    renderSessionTimer();
+  }
+
+  function tickSessionTimer() {
+    if (!timerRunning) return;
+
+    // Auto-pause in manual mode after 60s of inactivity when metronome is OFF
+    if (!audio.isRunning && lastManualActivityAt > 0 && (Date.now() - lastManualActivityAt >= IDLE_PAUSE_MS)) {
+      pauseTimer(false);
+      return;
+    }
+
+    renderSessionTimer();
+    updateCheckinButtonPrompt();
+  }
+
+  function notifyManualPracticeActivity() {
+    lastManualActivityAt = Date.now();
+    if (!manualPaused) {
+      startTimer();
+    }
+  }
+
+  function updateTimerStatusUI() {
+    dom.timerStatusDot.classList.toggle('running', timerRunning);
+    dom.timerStateText.classList.toggle('running', timerRunning);
+    dom.timerStateText.textContent = timerRunning ? '计时中' : '已暂停';
+    dom.timerToggleBtn.classList.toggle('running', timerRunning);
+    dom.timerToggleBtn.textContent = timerRunning ? '暂停' : (sessionElapsedMs > 0 ? '继续' : '开始');
+  }
+
+  function renderSessionTimer() {
+    const totalSec = getSessionSeconds();
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    dom.sessionTimer.textContent = hrs > 0 ? `${hrs}:${mins}:${secs}` : `${mins}:${secs}`;
+  }
+
+  function resetSessionStats() {
+    pauseTimer(false);
+    sessionElapsedMs = 0;
+    lastManualActivityAt = 0;
+    manualPaused = false;
+    checkedInSessionSeconds = 0;
+    checkedInSessionNotes = 0;
+    practiceCount = 0;
+    renderSessionTimer();
+    updateTimerStatusUI();
+    dom.practiceCountTag.textContent = '第 0 题';
+    dom.totalNotesStat.textContent = '0';
+    updateCheckinButtonPrompt();
+  }
+
+  /* -------------------- Check-in & Streak UI -------------------- */
+  function showCheckinFeedback(msg) {
+    if (checkinFeedbackTimer) {
+      global.clearTimeout(checkinFeedbackTimer);
+    }
+    dom.checkinFeedback.textContent = msg;
+    dom.checkinFeedback.classList.remove('hidden');
+    checkinFeedbackTimer = global.setTimeout(() => {
+      dom.checkinFeedback.classList.add('hidden');
+    }, 3600);
+  }
+
+  function updateCheckinButtonPrompt() {
+    const stats = Checkin.computeStreakStats(checkinStore);
+    const unloggedSec = Math.max(0, getSessionSeconds() - checkedInSessionSeconds);
+    const unloggedNotes = Math.max(0, practiceCount - checkedInSessionNotes);
+
+    if (stats.checkedToday) {
+      dom.checkinSubmitBtn.classList.add('append-mode');
+      dom.checkinSubmitBtn.classList.remove('ready-pulse');
+      dom.checkinBtnText.textContent =
+        unloggedSec >= 10 || unloggedNotes > 0
+          ? `追加本次记录（+${Checkin.formatDurationShort(unloggedSec)}）`
+          : '再次追加今日笔记';
+    } else {
+      dom.checkinSubmitBtn.classList.remove('append-mode');
+      const ready = getSessionSeconds() >= 60 || practiceCount >= 5;
+      dom.checkinSubmitBtn.classList.toggle('ready-pulse', ready);
+      dom.checkinBtnText.textContent = stats.atRisk
+        ? `立即打卡 · 保住 ${stats.currentStreak} 天连胜`
+        : '今日打卡 · 点亮火焰';
+    }
+  }
+
+  function renderCheckinUI(triggerCelebration = false) {
+    const todayKey = Checkin.getLocalDateKey();
+    const stats = Checkin.computeStreakStats(checkinStore, todayKey);
+    const copy = Checkin.getMascotCopy(stats);
+
+    dom.todayDateLabel.textContent = todayKey;
+
+    // Header streak pill
+    dom.headerStreakBtn.classList.toggle('checked', stats.checkedToday);
+    dom.headerStreakBtn.classList.toggle('at-risk', stats.atRisk);
+    dom.headerStreakIcon.textContent = stats.mood === 'legend' ? '👑' : stats.atRisk ? '⚠️' : '🔥';
+    dom.headerStreakText.textContent = `${stats.currentStreak} 天`;
+
+    // Status badge
+    dom.streakStatusBadge.classList.remove('checked', 'at-risk');
+    if (stats.checkedToday) {
+      dom.streakStatusBadge.classList.add('checked');
+      dom.streakStatusBadge.textContent = '今日已打卡';
+    } else if (stats.atRisk) {
+      dom.streakStatusBadge.classList.add('at-risk');
+      dom.streakStatusBadge.textContent = '连胜待续！';
+    } else {
+      dom.streakStatusBadge.textContent = '今日未打卡';
+    }
+
+    // Mascot banner
+    dom.mascotBanner.dataset.mood = stats.mood;
+    dom.mascotAvatar.innerHTML = Checkin.getMascotSVG(stats.mood);
+    dom.mascotTitle.textContent = copy.title;
+    dom.mascotSubtitle.textContent = copy.subtitle;
+
+    if (triggerCelebration) {
+      dom.mascotAvatar.classList.remove('celebrate');
+      void dom.mascotAvatar.offsetWidth;
+      dom.mascotAvatar.classList.add('celebrate');
+    }
+
+    // Metrics
+    dom.currentStreakVal.textContent = String(stats.currentStreak);
+    dom.longestStreakVal.textContent = String(stats.longestStreak);
+    dom.totalDaysVal.textContent = String(stats.totalDays);
+
+    // Drawer summary
+    const totalTimeLabel = stats.totalSeconds > 0 ? ` · 累计 ${Checkin.formatDurationShort(stats.totalSeconds)}` : '';
+    dom.checkinHistorySummary.textContent = `共 ${stats.totalDays} 天${totalTimeLabel}`;
+
+    updateCheckinButtonPrompt();
+    renderCalendarGrid();
+    renderSelectedDayDetail();
+  }
+
+  function renderCalendarGrid() {
+    const todayKey = Checkin.getLocalDateKey();
+    const cal = Checkin.buildMonthCalendar(calendarYear, calendarMonth, checkinStore, todayKey);
+    dom.calMonthTitle.textContent = cal.label;
+    dom.calendarGrid.innerHTML = '';
+
+    for (const cell of cal.cells) {
+      if (cell.empty) {
+        const spacer = document.createElement('div');
+        spacer.className = 'cal-cell-empty';
+        dom.calendarGrid.appendChild(spacer);
+        continue;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day-btn';
+      btn.dataset.dateKey = cell.dateKey;
+      btn.setAttribute('aria-label', `${cell.dateKey}${cell.checked ? ' 已打卡' : ''}`);
+      if (cell.isToday) btn.classList.add('is-today');
+      if (cell.isFuture) btn.classList.add('is-future');
+      if (cell.checked) btn.classList.add(`checked-${cell.intensity}`);
+      if (cell.dateKey === selectedDateKey) btn.classList.add('selected');
+
+      const numSpan = document.createElement('span');
+      numSpan.textContent = String(cell.day);
+      btn.appendChild(numSpan);
+
+      if (cell.checked) {
+        const dot = document.createElement('span');
+        dot.className = 'cal-day-dot';
+        btn.appendChild(dot);
+      }
+
+      dom.calendarGrid.appendChild(btn);
+    }
+  }
+
+  function renderSelectedDayDetail() {
+    const todayKey = Checkin.getLocalDateKey();
+    const record = checkinStore.days[selectedDateKey] || null;
+    const isToday = selectedDateKey === todayKey;
+    const isFuture = selectedDateKey > todayKey;
+
+    dom.dayDetailDate.textContent = isToday ? `${selectedDateKey}（今天）` : selectedDateKey;
+    dom.dayDetailBody.innerHTML = '';
+    dom.dayDetailActions.innerHTML = '';
+
+    if (!record) {
+      dom.dayDetailStats.textContent = isFuture ? '未来日期' : '未打卡';
+      const emptyMsg = document.createElement('div');
+      emptyMsg.textContent = isFuture
+        ? '这一天还没到，继续保持节奏！'
+        : '这一天还没有练琴记录。如果那天线下练了琴，可以点击下方补卡。';
+      dom.dayDetailBody.appendChild(emptyMsg);
+
+      if (!isFuture) {
+        const backfillBtn = document.createElement('button');
+        backfillBtn.type = 'button';
+        backfillBtn.className = 'detail-action-btn primary';
+        backfillBtn.textContent = isToday ? '直接打卡今天' : '补录这一天打卡';
+        backfillBtn.addEventListener('click', () => {
+          const minsInput = global.prompt(`为 ${selectedDateKey} 记录练习分钟数（可留空填 0）：`, '15');
+          if (minsInput === null) return;
+          const mins = Math.max(0, Math.min(600, Number(minsInput) || 0));
+          const memoInput = global.prompt('顺便写一句练习内容（可选）：', '') || '';
+          Checkin.recordCheckin(checkinStore, selectedDateKey, {
+            seconds: Math.round(mins * 60),
+            notes: 0,
+            bpm: prefs.bpm,
+            range: getFretBounds(prefs).label,
+            memo: memoInput,
+            time: isToday ? undefined : '补卡'
+          });
+          Checkin.saveStore(checkinStore);
+          renderCheckinUI(isToday);
+          showCheckinFeedback(`已记录 ${selectedDateKey} 的练琴日志！`);
+        });
+        dom.dayDetailActions.appendChild(backfillBtn);
+      }
+      return;
+    }
+
+    const parts = [];
+    if (record.seconds > 0) parts.push(`时长 ${Checkin.formatDurationShort(record.seconds)}`);
+    if (record.notes > 0) parts.push(`${record.notes} 题`);
+    dom.dayDetailStats.textContent = parts.length > 0 ? parts.join(' · ') : '已打卡 ✓';
+
+    if (record.memo) {
+      const memoBox = document.createElement('div');
+      memoBox.className = 'day-memo-text';
+      memoBox.textContent = `📝 ${record.memo}`;
+      dom.dayDetailBody.appendChild(memoBox);
+    }
+
+    if (record.sessions && record.sessions.length > 0) {
+      const list = document.createElement('div');
+      list.className = 'day-sessions-list';
+      record.sessions.slice(-5).forEach((s) => {
+        const row = document.createElement('div');
+        row.className = 'day-session-item';
+        const left = document.createElement('span');
+        left.textContent = `${s.time || '--:--'} · ${s.range || '练习'}${s.bpm ? ` @${s.bpm}BPM` : ''}`;
+        const right = document.createElement('span');
+        const detailParts = [];
+        if (s.seconds > 0) detailParts.push(Checkin.formatDurationShort(s.seconds));
+        if (s.notes > 0) detailParts.push(`${s.notes}题`);
+        right.textContent = detailParts.join(' / ') || '打卡';
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+      dom.dayDetailBody.appendChild(list);
+    }
+
+    const editMemoBtn = document.createElement('button');
+    editMemoBtn.type = 'button';
+    editMemoBtn.className = 'detail-action-btn';
+    editMemoBtn.textContent = record.memo ? '编辑笔记' : '添加笔记';
+    editMemoBtn.addEventListener('click', () => {
+      const nextMemo = global.prompt(`编辑 ${selectedDateKey} 的练琴笔记：`, record.memo || '');
+      if (nextMemo === null) return;
+      Checkin.updateDayMemo(checkinStore, selectedDateKey, nextMemo);
+      Checkin.saveStore(checkinStore);
+      renderSelectedDayDetail();
+    });
+    dom.dayDetailActions.appendChild(editMemoBtn);
+
+    const addMinBtn = document.createElement('button');
+    addMinBtn.type = 'button';
+    addMinBtn.className = 'detail-action-btn primary';
+    addMinBtn.textContent = '+ 追加时长';
+    addMinBtn.addEventListener('click', () => {
+      const addMins = global.prompt(`为 ${selectedDateKey} 追加练习分钟数：`, '10');
+      if (addMins === null) return;
+      const mins = Math.max(0, Math.min(600, Number(addMins) || 0));
+      if (mins <= 0) return;
+      Checkin.recordCheckin(checkinStore, selectedDateKey, {
+        seconds: Math.round(mins * 60),
+        notes: 0,
+        bpm: prefs.bpm,
+        range: getFretBounds(prefs).label,
+        memo: ''
+      });
+      Checkin.saveStore(checkinStore);
+      renderCheckinUI(false);
+    });
+    dom.dayDetailActions.appendChild(addMinBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'detail-action-btn danger';
+    delBtn.textContent = '删除当天';
+    delBtn.addEventListener('click', () => {
+      if (!global.confirm(`确定删除 ${selectedDateKey} 的打卡记录吗？`)) return;
+      Checkin.deleteDayLog(checkinStore, selectedDateKey);
+      Checkin.saveStore(checkinStore);
+      renderCheckinUI(false);
+    });
+    dom.dayDetailActions.appendChild(delBtn);
+  }
+
+  function handleCheckinSubmit() {
+    audio.unlock();
+    const todayKey = Checkin.getLocalDateKey();
+    const wasCheckedToday = Boolean(checkinStore.days[todayKey]);
+
+    const currentSec = getSessionSeconds();
+    const deltaSec = Math.max(0, currentSec - checkedInSessionSeconds);
+    const deltaNotes = Math.max(0, practiceCount - checkedInSessionNotes);
+    const memo = dom.checkinMemoInput.value.trim();
+
+    Checkin.recordCheckin(checkinStore, todayKey, {
+      seconds: deltaSec,
+      notes: deltaNotes,
+      bpm: prefs.bpm,
+      range: getFretBounds(prefs).label,
+      memo
+    });
+    Checkin.saveStore(checkinStore);
+
+    checkedInSessionSeconds = currentSec;
+    checkedInSessionNotes = practiceCount;
+    dom.checkinMemoInput.value = '';
+
+    // Jump calendar view to today
+    const now = new Date();
+    calendarYear = now.getFullYear();
+    calendarMonth = now.getMonth();
+    selectedDateKey = todayKey;
+
+    renderCheckinUI(true);
+
+    const stats = Checkin.computeStreakStats(checkinStore, todayKey);
+    if (!wasCheckedToday) {
+      audio.playCheckinFanfare();
+      showCheckinFeedback(`🎉 打卡成功！当前连胜 ${stats.currentStreak} 天 🔥`);
+    } else {
+      const addedStr = deltaSec > 0 ? `已追加 ${Checkin.formatDurationShort(deltaSec)}` : '已更新今日日志';
+      showCheckinFeedback(`✅ ${addedStr}（连胜 ${stats.currentStreak} 天）`);
+    }
+  }
+
+  /* -------------------- Screen Wake Lock -------------------- */
+  async function toggleWakeLock() {
+    if (!('wakeLock' in navigator)) {
+      dom.wakeLockBtn.title = '当前浏览器不支持屏幕常亮接口';
+      return;
+    }
+    if (wakeLockDesired) {
+      wakeLockDesired = false;
+      if (wakeLockSentinel) {
+        try { await wakeLockSentinel.release(); } catch (_) {}
+        wakeLockSentinel = null;
+      }
+      updateWakeLockUI(false);
+    } else {
+      wakeLockDesired = true;
+      await acquireWakeLock();
+    }
+  }
+
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator) || !wakeLockDesired) return;
+    try {
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel.addEventListener('release', () => {
+        if (!wakeLockDesired) updateWakeLockUI(false);
+      });
+      updateWakeLockUI(true);
+    } catch (_) {
+      wakeLockDesired = false;
+      updateWakeLockUI(false);
+    }
+  }
+
+  function updateWakeLockUI(active) {
+    dom.wakeLockBtn.classList.toggle('active', active);
+    dom.wakeLockBtn.setAttribute('aria-pressed', String(active));
+  }
+
+  /* -------------------- Metronome Helpers -------------------- */
+  function buildBeatLeds() {
+    const tsInfo = TIME_SIGNATURES[prefs.timeSignature] || TIME_SIGNATURES['4/4'];
+    dom.beatLeds.innerHTML = '';
+    for (let i = 0; i < tsInfo.beatsPerBar; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'beat-led';
+      if (i === 0) dot.classList.add('accent-dot');
+      dot.dataset.beat = String(i);
+      dom.beatLeds.appendChild(dot);
+    }
+  }
+
+  function lightBeatLed(beatIndex) {
+    const dots = dom.beatLeds.querySelectorAll('.beat-led');
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('lit', idx === beatIndex);
+    });
+  }
+
+  function clearBeatLeds() {
+    dom.beatLeds.querySelectorAll('.beat-led').forEach(dot => dot.classList.remove('lit'));
+  }
+
+  function updateMetroSummary() {
+    const timbreName = TIMBRE_LABELS[prefs.timbre] || prefs.timbre;
+    dom.metroSummaryPreview.textContent = `${prefs.timeSignature} · ${timbreName}`;
+  }
+
+  function setBpmValue(newBpm) {
+    const clamped = audio.setBpm(newBpm);
+    prefs.bpm = clamped;
+    dom.bpmValue.textContent = String(clamped);
+    dom.bpmSlider.value = String(clamped);
+    savePrefs(prefs);
+  }
+
+  function setMetronomeRunning(shouldRun) {
+    audio.unlock();
+    if (shouldRun) {
+      manualPaused = false;
+      startTimer();
+      audio.startMetronome();
+      dom.metroToggle.checked = true;
+      dom.metroStatusBadge.textContent = '运行中';
+      dom.metroStatusBadge.classList.add('running');
+      updateSyncIdleStatus();
+    } else {
+      audio.stopMetronome();
+      pauseTimer(false);
+      dom.metroToggle.checked = false;
+      dom.metroStatusBadge.textContent = '已停止';
+      dom.metroStatusBadge.classList.remove('running');
+      clearBeatLeds();
+      tempAutoRevealVisible = false;
+      updateFretboardPanelVisibility();
+      updateSyncIdleStatus();
+    }
+  }
+
+  function getSyncIntervalBeats(beatsPerBar) {
+    switch (prefs.changeEvery) {
+      case '1beat': return 1;
+      case '2beats': return 2;
+      case '1bar': return beatsPerBar;
+      case '2bars': return beatsPerBar * 2;
+      case '4bars': return beatsPerBar * 4;
+      default: return beatsPerBar;
+    }
+  }
+
+  function handleMetronomeBeat(evt) {
+    lightBeatLed(evt.beatInBar);
+
+    if (!prefs.trainerEnabled || prefs.triggerMode !== 'metronome') {
+      return;
+    }
+
+    const intervalBeats = getSyncIntervalBeats(evt.beatsPerBar);
+    const posInCycle = evt.totalBeatCount % intervalBeats;
+
+    // Advance note cleanly on the downbeat of every new cycle (after initial cycle)
+    if (evt.totalBeatCount > 0 && posInCycle === 0) {
+      tempAutoRevealVisible = false;
+      nextQuestion('metronome');
+    }
+
+    // Optional last-beat answer flash before switching
+    if (prefs.autoRevealLastBeat && intervalBeats >= 2) {
+      if (posInCycle === intervalBeats - 1) {
+        tempAutoRevealVisible = true;
+        updateFretboardPanelVisibility();
+      } else if (posInCycle === 0) {
+        tempAutoRevealVisible = false;
+        updateFretboardPanelVisibility();
+      }
+    }
+
+    // Update countdown progress bar
+    const beatsRemaining = intervalBeats - posInCycle;
+    const progressPct = ((posInCycle + 1) / intervalBeats) * 100;
+    dom.syncProgressFill.style.width = `${progressPct}%`;
+    dom.syncCountdownText.textContent =
+      intervalBeats === 1
+        ? '每拍自动切换'
+        : beatsRemaining === 1
+          ? '下一拍换音！'
+          : `${beatsRemaining} 拍后换音`;
+  }
+
+  /* -------------------- Fretboard Trainer Helpers -------------------- */
+  function updateRangeUI() {
+    const bounds = getFretBounds(prefs);
+    dom.fullFretSwitch.checked = Boolean(prefs.fullFret);
+    dom.highFretSwitch.checked = Boolean(prefs.highFret);
+    dom.rangeSummaryText.textContent = `当前：${bounds.label}`;
+    dom.activeRangeTag.textContent = bounds.label;
+  }
+
+  function updateAdvancedSummary() {
+    const poolStr = prefs.notePool === 'natural' ? '仅自然音' : '全12音';
+    const strMap = {
+      any: '不限弦',
+      random: '随机弦',
+      E: 'E弦',
+      A: 'A弦',
+      D: 'D弦',
+      G: 'G弦'
+    };
+    const octStr = prefs.showOctave ? ' · 含八度' : '';
+    dom.advancedSummaryPreview.textContent = `${poolStr} · ${strMap[prefs.stringFilter] || '不限弦'}${octStr}`;
+  }
+
+  function updateTriggerModeUI() {
+    const isMetroMode = prefs.triggerMode === 'metronome';
+    dom.syncIntervalGroup.classList.toggle('hidden', !isMetroMode);
+    dom.syncProgressWrap.classList.toggle('hidden', !isMetroMode);
+    dom.stageHint.classList.toggle('hidden', isMetroMode);
+    updateSyncIdleStatus();
+  }
+
+  function updateSyncIdleStatus() {
+    if (prefs.triggerMode !== 'metronome') return;
+    if (!audio.isRunning) {
+      dom.syncProgressFill.style.width = '0%';
+      dom.syncCountdownText.textContent = '开启上方「节拍器」即可随拍自动出音（点击面板也可手动换音）';
+    }
+  }
+
+  function updateFretboardPanelVisibility() {
+    const shouldShow = manualFretVisible || tempAutoRevealVisible;
+    dom.fretboardPanel.classList.toggle('collapsed', !shouldShow);
+    dom.revealFretBtn.classList.toggle('active', manualFretVisible);
+    dom.revealFretBtn.setAttribute('aria-pressed', String(manualFretVisible));
+    dom.revealFretBtn.innerHTML = manualFretVisible
+      ? '<span class="btn-icon">◎</span> 隐藏位置'
+      : '<span class="btn-icon">◎</span> 显示位置';
+
+    if (shouldShow && currentQuestion) {
+      renderCurrentFretboard();
+    }
+  }
+
+  function renderCurrentFretboard() {
+    if (!currentQuestion) return;
+    const matchSummary = currentQuestion.matches
+      .map(m => `${m.stringId}${m.fret}品`)
+      .join(' · ');
+    dom.fretboardMatches.textContent = matchSummary;
+    renderFretboardSVG(
+      dom.fretboardSvgContainer,
+      currentQuestion,
+      prefs.maxFrets,
+      (match) => {
+        audio.unlock();
+        audio.playBassNote(match.midi, 1.3);
+      }
+    );
+  }
+
+  function nextQuestion(source = 'manual') {
+    const isFromMetronome = source === 'metronome';
+    const isConfigRefresh = source === 'config';
+
+    if (source === 'manual') {
+      notifyManualPracticeActivity();
+    }
+    const prevKey = currentQuestion ? currentQuestion.key : null;
+    currentQuestion = generateQuestion(prefs, prevKey);
+    if (!isConfigRefresh) {
+      practiceCount += 1;
+    }
+
+    // Update visual display
+    dom.noteMain.textContent = currentQuestion.displayMain;
+    dom.noteAlt.textContent = currentQuestion.displayAlt;
+
+    // Responsive font size for longer strings like "C#3" or "F#"
+    dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '86px';
+
+    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
+    if (currentQuestion.targetString) {
+      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
+      dom.targetStringTag.classList.add('highlight');
+    } else {
+      dom.targetStringTag.textContent = '任意弦';
+      dom.targetStringTag.classList.remove('highlight');
+    }
+
+    dom.practiceCountTag.textContent = `第 ${practiceCount} 题`;
+    dom.totalNotesStat.textContent = String(practiceCount);
+
+    // Pop animation
+    dom.noteMain.classList.remove('pop');
+    dom.noteStage.classList.remove('pulse');
+    void dom.noteMain.offsetWidth;
+    dom.noteMain.classList.add('pop');
+    dom.noteStage.classList.add('pulse');
+    global.setTimeout(() => {
+      dom.noteMain.classList.remove('pop');
+      dom.noteStage.classList.remove('pulse');
+    }, 180);
+
+    // Refresh fretboard if currently visible
+    if (manualFretVisible || tempAutoRevealVisible) {
+      renderCurrentFretboard();
+    }
+
+    // Optional reference tone
+    if (prefs.autoPlayTone && !isConfigRefresh && (isFromMetronome || practiceCount > 1)) {
+      audio.playBassNote(currentQuestion.referenceMidi, 1.0);
+    }
+
+    updateCheckinButtonPrompt();
+  }
+
+  /* -------------------- Segmented / Chip Helpers -------------------- */
+  function setActiveInGroup(container, attrName, value) {
+    if (!container) return;
+    container.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset[attrName] === String(value));
+    });
+  }
+
+  /* -------------------- Event Binding -------------------- */
+  function bindEvents() {
+    // Unlock audio context on first touch/click anywhere
+    const unlockOnce = () => {
+      audio.unlock();
+      document.removeEventListener('touchstart', unlockOnce);
+      document.removeEventListener('mousedown', unlockOnce);
+    };
+    document.addEventListener('touchstart', unlockOnce, { passive: true });
+    document.addEventListener('mousedown', unlockOnce);
+
+    // Header Streak Pill -> smooth scroll to check-in card
+    dom.headerStreakBtn.addEventListener('click', () => {
+      dom.checkinSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Wake Lock & Page Visibility (pause idle manual timer when hidden, keep wall-clock timer if metronome runs)
+    dom.wakeLockBtn.addEventListener('click', toggleWakeLock);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (!audio.isRunning && timerRunning) {
+          pauseTimer(false);
+        }
+      } else if (document.visibilityState === 'visible') {
+        if (wakeLockDesired) {
+          acquireWakeLock();
+        }
+        renderSessionTimer();
+        renderCheckinUI(false);
+      }
+    });
+
+    // Tuner Modal
+    dom.tunerModalBtn.addEventListener('click', () => {
+      audio.unlock();
+      dom.tunerModal.classList.remove('hidden');
+    });
+    const closeTuner = () => {
+      audio.stopTunerTone();
+      updateTunerButtonsUI(null);
+      dom.tunerModal.classList.add('hidden');
+    };
+    dom.closeTunerBtn.addEventListener('click', closeTuner);
+    dom.tunerModal.addEventListener('click', (e) => {
+      if (e.target === dom.tunerModal) closeTuner();
+    });
+    dom.tunerButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tuner-string-btn');
+      if (!btn) return;
+      audio.unlock();
+      const midi = Number(btn.dataset.midi);
+      const sustain = dom.tunerSustainSwitch.checked;
+      const activeMidi = audio.toggleTunerTone(midi, sustain);
+      updateTunerButtonsUI(activeMidi);
+    });
+    dom.tunerSustainSwitch.addEventListener('change', () => {
+      if (!dom.tunerSustainSwitch.checked) {
+        audio.stopTunerTone();
+        updateTunerButtonsUI(null);
+      }
+    });
+
+    // Metronome Toggle
+    dom.metroToggle.addEventListener('change', () => {
+      setMetronomeRunning(dom.metroToggle.checked);
+    });
+
+    // BPM step buttons
+    document.querySelectorAll('[data-bpm-delta]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.bpmDelta);
+        setBpmValue(prefs.bpm + delta);
+      });
+    });
+
+    // BPM slider
+    dom.bpmSlider.addEventListener('input', () => {
+      setBpmValue(Number(dom.bpmSlider.value));
+    });
+
+    // Tap Tempo
+    dom.tapTempoBtn.addEventListener('click', () => {
+      audio.unlock();
+      const now = performance.now();
+      if (tapTimestamps.length > 0 && now - tapTimestamps[tapTimestamps.length - 1] > 2200) {
+        tapTimestamps = [];
+      }
+      tapTimestamps.push(now);
+      if (tapTimestamps.length > 6) tapTimestamps.shift();
+
+      if (!audio.isRunning) {
+        audio.previewClick();
+      }
+
+      if (tapTimestamps.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < tapTimestamps.length; i++) {
+          sum += tapTimestamps[i] - tapTimestamps[i - 1];
+        }
+        const avgMs = sum / (tapTimestamps.length - 1);
+        const bpm = Math.round(60000 / avgMs);
+        setBpmValue(bpm);
+      }
+    });
+
+    // Time Signature
+    dom.timeSigGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ts]');
+      if (!btn) return;
+      prefs.timeSignature = btn.dataset.ts;
+      audio.setTimeSignature(prefs.timeSignature);
+      setActiveInGroup(dom.timeSigGroup, 'ts', prefs.timeSignature);
+      buildBeatLeds();
+      updateMetroSummary();
+      savePrefs(prefs);
+    });
+
+    // Timbre
+    dom.timbreGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-timbre]');
+      if (!btn) return;
+      audio.unlock();
+      prefs.timbre = btn.dataset.timbre;
+      audio.setTimbre(prefs.timbre);
+      setActiveInGroup(dom.timbreGroup, 'timbre', prefs.timbre);
+      updateMetroSummary();
+      savePrefs(prefs);
+      if (!audio.isRunning) {
+        audio.previewClick();
+      }
+    });
+
+    // Accent & Volume
+    dom.accentFirstBeat.addEventListener('change', () => {
+      prefs.accentFirst = dom.accentFirstBeat.checked;
+      audio.setAccentFirst(prefs.accentFirst);
+      savePrefs(prefs);
+    });
+    dom.metroVolume.addEventListener('input', () => {
+      prefs.volume = Number(dom.metroVolume.value);
+      audio.setVolume(prefs.volume / 100);
+      savePrefs(prefs);
+    });
+
+    // Trainer Master Toggle
+    dom.trainerToggle.addEventListener('change', () => {
+      prefs.trainerEnabled = dom.trainerToggle.checked;
+      dom.trainerBody.classList.toggle('hidden', !prefs.trainerEnabled);
+      savePrefs(prefs);
+    });
+
+    // Note stage tap & Next Note button
+    const triggerManualNext = () => {
+      audio.unlock();
+      tempAutoRevealVisible = false;
+      nextQuestion('manual');
+      updateFretboardPanelVisibility();
+    };
+    dom.noteStage.addEventListener('click', triggerManualNext);
+    dom.noteStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerManualNext();
+      }
+    });
+    dom.nextNoteBtn.addEventListener('click', triggerManualNext);
+
+    // Reference Bass Tone button
+    dom.playRefToneBtn.addEventListener('click', () => {
+      if (!currentQuestion) return;
+      audio.unlock();
+      audio.playBassNote(currentQuestion.referenceMidi, 1.4);
+    });
+
+    // Reveal Fretboard button
+    dom.revealFretBtn.addEventListener('click', () => {
+      manualFretVisible = !manualFretVisible;
+      if (!manualFretVisible) tempAutoRevealVisible = false;
+      updateFretboardPanelVisibility();
+    });
+
+    // Trigger Mode (Manual vs Metronome)
+    dom.triggerModeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      prefs.triggerMode = btn.dataset.mode;
+      setActiveInGroup(dom.triggerModeGroup, 'mode', prefs.triggerMode);
+      tempAutoRevealVisible = false;
+      updateTriggerModeUI();
+      updateFretboardPanelVisibility();
+      savePrefs(prefs);
+    });
+
+    // Change Every Interval
+    dom.changeEveryGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-interval]');
+      if (!btn) return;
+      prefs.changeEvery = btn.dataset.interval;
+      setActiveInGroup(dom.changeEveryGroup, 'interval', prefs.changeEvery);
+      savePrefs(prefs);
+    });
+
+    // Fret Range Switches (Mutually exclusive; both OFF => default 0-12)
+    dom.fullFretSwitch.addEventListener('change', () => {
+      prefs.fullFret = dom.fullFretSwitch.checked;
+      if (prefs.fullFret) {
+        prefs.highFret = false;
+      }
+      updateRangeUI();
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    dom.highFretSwitch.addEventListener('change', () => {
+      prefs.highFret = dom.highFretSwitch.checked;
+      if (prefs.highFret) {
+        prefs.fullFret = false;
+      }
+      updateRangeUI();
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    // Max Frets (20 / 21 / 22 / 24)
+    dom.maxFretGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-maxfret]');
+      if (!btn) return;
+      prefs.maxFrets = Number(btn.dataset.maxfret);
+      setActiveInGroup(dom.maxFretGroup, 'maxfret', prefs.maxFrets);
+      updateRangeUI();
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    // Note Pool
+    dom.notePoolGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pool]');
+      if (!btn) return;
+      prefs.notePool = btn.dataset.pool;
+      setActiveInGroup(dom.notePoolGroup, 'pool', prefs.notePool);
+      updateAdvancedSummary();
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    // Accidental Notation
+    dom.accidentalGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-acc]');
+      if (!btn) return;
+      prefs.accidentalMode = btn.dataset.acc;
+      setActiveInGroup(dom.accidentalGroup, 'acc', prefs.accidentalMode);
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    // String Filter
+    dom.stringFilterGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-str]');
+      if (!btn) return;
+      prefs.stringFilter = btn.dataset.str;
+      setActiveInGroup(dom.stringFilterGroup, 'str', prefs.stringFilter);
+      updateAdvancedSummary();
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    // Advanced Switches
+    dom.showOctaveSwitch.addEventListener('change', () => {
+      prefs.showOctave = dom.showOctaveSwitch.checked;
+      updateAdvancedSummary();
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
+    dom.autoPlayToneSwitch.addEventListener('change', () => {
+      prefs.autoPlayTone = dom.autoPlayToneSwitch.checked;
+      savePrefs(prefs);
+    });
+
+    dom.autoRevealLastBeatSwitch.addEventListener('change', () => {
+      prefs.autoRevealLastBeat = dom.autoRevealLastBeatSwitch.checked;
+      if (!prefs.autoRevealLastBeat) {
+        tempAutoRevealVisible = false;
+        updateFretboardPanelVisibility();
+      }
+      savePrefs(prefs);
+    });
+
+    // Timer Manual Start / Pause & Reset Stats
+    dom.timerToggleBtn.addEventListener('click', () => {
+      if (timerRunning) {
+        pauseTimer(true);
+      } else {
+        lastManualActivityAt = Date.now();
+        startTimer();
+      }
+    });
+
+    dom.resetStatsBtn.addEventListener('click', resetSessionStats);
+
+    // Check-in Submit
+    dom.checkinSubmitBtn.addEventListener('click', handleCheckinSubmit);
+    dom.checkinMemoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleCheckinSubmit();
+      }
+    });
+
+    // Calendar navigation & day selection
+    dom.calPrevMonthBtn.addEventListener('click', () => {
+      calendarMonth -= 1;
+      if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear -= 1;
+      }
+      renderCalendarGrid();
+    });
+
+    dom.calNextMonthBtn.addEventListener('click', () => {
+      calendarMonth += 1;
+      if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear += 1;
+      }
+      renderCalendarGrid();
+    });
+
+    dom.calendarGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cal-day-btn');
+      if (!btn || !btn.dataset.dateKey) return;
+      selectedDateKey = btn.dataset.dateKey;
+      renderCalendarGrid();
+      renderSelectedDayDetail();
+    });
+
+    // Backup Export / Import
+    dom.exportLogBtn.addEventListener('click', () => {
+      const payload = JSON.stringify(checkinStore, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bass-lab-checkin-${Checkin.getLocalDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      global.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showCheckinFeedback('已导出打卡备份文件！');
+    });
+
+    dom.importLogBtn.addEventListener('click', () => {
+      dom.importLogFile.click();
+    });
+
+    dom.importLogFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const sanitized = Checkin.sanitizeStore(parsed);
+          // Merge imported days into current store (keeping larger totals or newer data)
+          for (const [dateKey, rec] of Object.entries(sanitized.days)) {
+            if (!checkinStore.days[dateKey]) {
+              checkinStore.days[dateKey] = rec;
+            } else {
+              const cur = checkinStore.days[dateKey];
+              cur.seconds = Math.max(cur.seconds, rec.seconds);
+              cur.notes = Math.max(cur.notes, rec.notes);
+              if (rec.memo && !cur.memo) cur.memo = rec.memo;
+            }
+          }
+          Checkin.saveStore(checkinStore);
+          renderCheckinUI(false);
+          showCheckinFeedback('导入恢复成功！');
+        } catch (_) {
+          showCheckinFeedback('导入失败：请选择有效的备份 JSON 文件');
+        }
+        dom.importLogFile.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Desktop keyboard convenience
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setMetronomeRunning(!audio.isRunning);
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        triggerManualNext();
+      }
+    });
+  }
+
+  function updateTunerButtonsUI(activeMidi) {
+    dom.tunerButtons.querySelectorAll('.tuner-string-btn').forEach(btn => {
+      const m = Number(btn.dataset.midi);
+      btn.classList.toggle('playing', activeMidi === m);
+    });
+  }
+
+  /* -------------------- Initial Hydration -------------------- */
+  function init() {
+    // Sync audio engine from persisted prefs
+    audio.setBpm(prefs.bpm);
+    audio.setTimeSignature(prefs.timeSignature);
+    audio.setTimbre(prefs.timbre);
+    audio.setAccentFirst(prefs.accentFirst);
+    audio.setVolume(prefs.volume / 100);
+    audio.onBeatCallback = handleMetronomeBeat;
+
+    // Hydrate UI controls
+    dom.bpmValue.textContent = String(prefs.bpm);
+    dom.bpmSlider.value = String(prefs.bpm);
+    dom.accentFirstBeat.checked = Boolean(prefs.accentFirst);
+    dom.metroVolume.value = String(prefs.volume);
+    setActiveInGroup(dom.timeSigGroup, 'ts', prefs.timeSignature);
+    setActiveInGroup(dom.timbreGroup, 'timbre', prefs.timbre);
+    buildBeatLeds();
+    updateMetroSummary();
+
+    dom.trainerToggle.checked = Boolean(prefs.trainerEnabled);
+    dom.trainerBody.classList.toggle('hidden', !prefs.trainerEnabled);
+    setActiveInGroup(dom.triggerModeGroup, 'mode', prefs.triggerMode);
+    setActiveInGroup(dom.changeEveryGroup, 'interval', prefs.changeEvery);
+    setActiveInGroup(dom.maxFretGroup, 'maxfret', prefs.maxFrets);
+    setActiveInGroup(dom.notePoolGroup, 'pool', prefs.notePool);
+    setActiveInGroup(dom.accidentalGroup, 'acc', prefs.accidentalMode);
+    setActiveInGroup(dom.stringFilterGroup, 'str', prefs.stringFilter);
+    dom.showOctaveSwitch.checked = Boolean(prefs.showOctave);
+    dom.autoPlayToneSwitch.checked = Boolean(prefs.autoPlayTone);
+    dom.autoRevealLastBeatSwitch.checked = Boolean(prefs.autoRevealLastBeat);
+
+    updateRangeUI();
+    updateAdvancedSummary();
+    updateTriggerModeUI();
+
+    if (!('wakeLock' in navigator)) {
+      dom.wakeLockBtn.classList.add('hidden');
+    }
+
+    bindEvents();
+
+    // Generate initial note without starting session timer yet
+    currentQuestion = generateQuestion(prefs, null);
+    practiceCount = 1;
+    dom.noteMain.textContent = currentQuestion.displayMain;
+    dom.noteAlt.textContent = currentQuestion.displayAlt;
+    dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '86px';
+    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
+    if (currentQuestion.targetString) {
+      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
+      dom.targetStringTag.classList.add('highlight');
+    }
+    dom.practiceCountTag.textContent = '第 1 题';
+    dom.totalNotesStat.textContent = '1';
+    renderSessionTimer();
+    updateTimerStatusUI();
+    renderCheckinUI(false);
+
+    // Register Service Worker when served over http/https (for offline PWA install)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  init();
+})(window);
+
+  </script>
+</body>
+</html>
