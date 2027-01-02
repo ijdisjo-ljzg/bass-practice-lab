@@ -75,6 +75,34 @@ for (let i = 0; i < 100; i++) {
 }
 console.log('Full fret 0-24 + natural pool + no-repeat test (100 samples) OK');
 
+// New timbres & fret-to-note + octave display tests
+for (const t of ['clave', 'cowbell', 'bell', 'woodblock', 'click', 'rimshot', 'hihat', 'sub']) {
+  if (!au.TIMBRE_LABELS[t]) throw new Error('Missing timbre label: ' + t);
+}
+console.log('All 8 metronome timbres (including clave/cowbell/bell) OK');
+
+let prevPos = null;
+for (let i = 0; i < 100; i++) {
+  const q = fb.generateQuestion({
+    quizMode: 'fret-to-note',
+    fullFret: false, highFret: false, maxFrets: 20,
+    notePool: 'chromatic', stringFilter: 'any', showOctave: true, accidentalMode: 'sharp'
+  }, prevPos);
+  if (q.quizMode !== 'fret-to-note') throw new Error('Wrong quizMode');
+  if (q.key === prevPos) throw new Error('Repeated fret-to-note position: ' + prevPos);
+  if (!/\d弦 \d+品/.test(q.displayMain)) throw new Error('Bad fret-to-note prompt: ' + q.displayMain);
+  if (!/[A-G]#?\d/.test(q.answerMain)) throw new Error('Expected octave in answerMain, got: ' + q.answerMain);
+  if (q.matches.length !== 1 || !/[A-G]#?\d/.test(q.matches[0].noteLabel)) {
+    throw new Error('Expected single match with octave noteLabel');
+  }
+  prevPos = q.key;
+}
+// Verify E1 (4th string open = MIDI 28), E2 (2nd string 2nd fret = MIDI 40), E3 (1st string 9th fret = MIDI 52)
+if (fb.formatCompactNoteWithOctave(fb.getPitchClass(28), fb.getOctave(28), 'sharp') !== 'E1') throw new Error('E1 mismatch');
+if (fb.formatCompactNoteWithOctave(fb.getPitchClass(40), fb.getOctave(40), 'sharp') !== 'E2') throw new Error('E2 mismatch');
+if (fb.formatCompactNoteWithOctave(fb.getPitchClass(52), fb.getOctave(52), 'sharp') !== 'E3') throw new Error('E3 mismatch');
+console.log('Fret-to-note quiz mode & E1/E2/E3 octave tests (100 samples) OK');
+
 // 3. Unit-test CheckinEngine streak calculations (checked, at-risk, broken, legend, calendar)
 const store = ck.createEmptyStore();
 ck.recordCheckin(store, '2026-12-10', { seconds: 600, notes: 20, memo: 'Day 1' });

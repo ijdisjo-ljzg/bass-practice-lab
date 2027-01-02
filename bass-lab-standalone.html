@@ -643,11 +643,62 @@ input[type="range"]::-webkit-slider-thumb {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-secondary);
+  text-align: center;
+}
+
+.quiz-mode-bar .seg-btn {
+  padding: 10px 8px;
+  font-size: 12.5px;
+}
+
+.note-main.fret-prompt-text {
+  font-size: 52px;
+  letter-spacing: 0.01em;
+}
+
+.answer-reveal-box {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 16px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.16s ease;
+}
+
+.answer-reveal-box.revealed {
+  border-style: solid;
+  border-color: rgba(245, 166, 35, 0.65);
+  background: rgba(245, 166, 35, 0.15);
+  box-shadow: 0 0 16px rgba(245, 166, 35, 0.2);
+}
+
+.answer-reveal-main {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.answer-reveal-box.revealed .answer-reveal-main {
+  font-size: 24px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--accent-amber);
+}
+
+.answer-reveal-alt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .stage-hint {
   font-size: 12px;
   color: var(--text-muted);
+  text-align: center;
 }
 
 .sync-progress-wrap {
@@ -1549,7 +1600,7 @@ input[type="range"]::-webkit-slider-thumb {
         <span class="brand-dot" aria-hidden="true"></span>
         <div>
           <h1 class="brand-title">BASS LAB</h1>
-          <p class="brand-sub">标准四弦贝斯 · E A D G</p>
+          <p class="brand-sub">标准四弦贝斯 · E1 A1 D2 G2</p>
         </div>
       </div>
       <div class="header-actions">
@@ -1610,7 +1661,7 @@ input[type="range"]::-webkit-slider-thumb {
         <details class="sub-drawer" id="metroDetails" open>
           <summary class="sub-drawer-summary">
             <span>拍号与音色设置</span>
-            <span class="summary-preview" id="metroSummaryPreview">4/4 · 木鱼</span>
+            <span class="summary-preview" id="metroSummaryPreview">4/4 · 清脆响棒</span>
           </summary>
           <div class="sub-drawer-body">
             <div class="control-group">
@@ -1624,9 +1675,12 @@ input[type="range"]::-webkit-slider-thumb {
             </div>
 
             <div class="control-group">
-              <span class="control-label">音色</span>
+              <span class="control-label">音色（前 3 项为高穿透清脆强化音色）</span>
               <div class="chip-grid" id="timbreGroup" role="radiogroup" aria-label="节拍器音色选择">
-                <button type="button" class="chip-btn active" data-timbre="woodblock">木鱼</button>
+                <button type="button" class="chip-btn active" data-timbre="clave">清脆响棒 ★</button>
+                <button type="button" class="chip-btn" data-timbre="cowbell">明亮牛铃 ★</button>
+                <button type="button" class="chip-btn" data-timbre="bell">高穿透铃音 ★</button>
+                <button type="button" class="chip-btn" data-timbre="woodblock">木鱼</button>
                 <button type="button" class="chip-btn" data-timbre="click">电子滴答</button>
                 <button type="button" class="chip-btn" data-timbre="rimshot">军鼓边击</button>
                 <button type="button" class="chip-btn" data-timbre="hihat">踩镲</button>
@@ -1641,7 +1695,7 @@ input[type="range"]::-webkit-slider-thumb {
               </label>
               <div class="volume-inline">
                 <span class="control-label">音量</span>
-                <input type="range" id="metroVolume" min="0" max="100" value="80" aria-label="节拍器音量">
+                <input type="range" id="metroVolume" min="0" max="100" value="85" aria-label="节拍器音量">
               </div>
             </div>
           </div>
@@ -1664,8 +1718,14 @@ input[type="range"]::-webkit-slider-thumb {
         </div>
 
         <div id="trainerBody" class="trainer-body">
+          <!-- Quiz Mode Switcher: Note -> Fret vs String+Fret -> Note -->
+          <div class="segmented two-col quiz-mode-bar" id="quizModeGroup" role="radiogroup" aria-label="背指板题型切换">
+            <button type="button" class="seg-btn active" data-qmode="note-to-fret">给音名 → 找指板位置</button>
+            <button type="button" class="seg-btn" data-qmode="fret-to-note">给弦与品数 → 答音名</button>
+          </div>
+
           <!-- Giant Interactive Note Display Stage -->
-          <div class="note-stage" id="noteStage" role="button" tabindex="0" aria-label="当前题目音名，点击切换下一个音">
+          <div class="note-stage" id="noteStage" role="button" tabindex="0" aria-label="当前题目面板，点击翻看答案或切换下一题">
             <div class="stage-meta-top">
               <span class="meta-pill range-pill" id="activeRangeTag">0–12 品</span>
               <span class="meta-pill string-pill" id="targetStringTag">任意弦</span>
@@ -1673,8 +1733,14 @@ input[type="range"]::-webkit-slider-thumb {
             </div>
 
             <div class="note-display-wrap">
-              <div class="note-main" id="noteMain">E</div>
+              <div class="note-main" id="noteMain">E1</div>
               <div class="note-alt" id="noteAlt" aria-hidden="true"></div>
+            </div>
+
+            <!-- Answer Flashcard Badge (used in String+Fret -> Note mode) -->
+            <div class="answer-reveal-box hidden" id="answerRevealBox">
+              <span class="answer-reveal-main" id="answerRevealMain">?</span>
+              <span class="answer-reveal-alt" id="answerRevealAlt"></span>
             </div>
 
             <div class="stage-hint" id="stageHint">点此处或下方按钮出下一个音</div>
@@ -1817,11 +1883,11 @@ input[type="range"]::-webkit-slider-thumb {
               <div class="toggle-list compact-toggles">
                 <div class="toggle-row">
                   <div class="toggle-info">
-                    <span class="toggle-title">显示精确八度（如 E1 / C#3）</span>
-                    <span class="toggle-desc">按所选品位实际音域出题，精确定位八度</span>
+                    <span class="toggle-title">区分精确八度（显示 E1 / E2 / E3）</span>
+                    <span class="toggle-desc">默认开启；关闭后按音名通考，但答案与指板仍会标出 E1 / E2 / E3</span>
                   </div>
                   <label class="switch" aria-label="显示精确八度">
-                    <input type="checkbox" id="showOctaveSwitch">
+                    <input type="checkbox" id="showOctaveSwitch" checked>
                     <span class="slider"></span>
                   </label>
                 </div>
@@ -2013,12 +2079,12 @@ input[type="range"]::-webkit-slider-thumb {
 (function (global) {
   'use strict';
 
-  // Standard 4-string bass in TAB visual order (top = 1st string G, bottom = 4th string E)
+  // Standard 4-string bass in TAB visual order (top = 1st string G2, bottom = 4th string E1)
   const BASS_STRINGS = [
-    { id: 'G', num: 1, label: 'G弦 (1弦)', short: '1弦 G', openMidi: 43, gauge: 1.8 },
-    { id: 'D', num: 2, label: 'D弦 (2弦)', short: '2弦 D', openMidi: 38, gauge: 2.4 },
-    { id: 'A', num: 3, label: 'A弦 (3弦)', short: '3弦 A', openMidi: 33, gauge: 3.1 },
-    { id: 'E', num: 4, label: 'E弦 (4弦)', short: '4弦 E', openMidi: 28, gauge: 3.9 }
+    { id: 'G', openNote: 'G2', num: 1, label: 'G弦 (1弦 · G2)', short: '1弦 G', openMidi: 43, gauge: 1.8 },
+    { id: 'D', openNote: 'D2', num: 2, label: 'D弦 (2弦 · D2)', short: '2弦 D', openMidi: 38, gauge: 2.4 },
+    { id: 'A', openNote: 'A1', num: 3, label: 'A弦 (3弦 · A1)', short: '3弦 A', openMidi: 33, gauge: 3.1 },
+    { id: 'E', openNote: 'E1', num: 4, label: 'E弦 (4弦 · E1)', short: '4弦 E', openMidi: 28, gauge: 3.9 }
   ];
 
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -2044,6 +2110,22 @@ input[type="range"]::-webkit-slider-thumb {
       return { minFret: 12, maxFret: maxFrets, mode: 'high', label: `12–${maxFrets} 品` };
     }
     return { minFret: 0, maxFret: 12, mode: 'default', label: '0–12 品' };
+  }
+
+  /**
+   * Formats a compact single-note label WITH octave (e.g. "E1", "F#2", "G♭2")
+   * for fretboard dots and match lists.
+   */
+  function formatCompactNoteWithOctave(pitchClass, octave, accidentalMode) {
+    const sharp = SHARP_NAMES[pitchClass];
+    const flat = FLAT_NAMES[pitchClass];
+    if (sharp === flat) {
+      return `${sharp}${octave}`;
+    }
+    if (accidentalMode === 'flat') {
+      return `${flat}${octave}`;
+    }
+    return `${sharp}${octave}`;
   }
 
   function formatNoteDisplay(pitchClass, octave, accidentalMode, showOctave) {
@@ -2081,7 +2163,7 @@ input[type="range"]::-webkit-slider-thumb {
     const pickSharp = Math.random() < 0.5;
     return {
       main: (pickSharp ? sharp : flat) + octStr,
-      alt: ''
+      alt: `等音 ${(pickSharp ? flat : sharp)}${octStr}`
     };
   }
 
@@ -2090,15 +2172,18 @@ input[type="range"]::-webkit-slider-thumb {
   }
 
   /**
-   * Generates a valid fretboard memorization prompt within the standard 4-string bass range
-   * constrained strictly to the selected fret range and optional string filter.
+   * Generates a valid fretboard memorization prompt within the standard 4-string bass range.
+   * Supports two quiz modes:
+   * - 'note-to-fret': prompt gives a note name (e.g. E2 / F#1), user finds fret position(s)
+   * - 'fret-to-note': prompt gives string + fret (e.g. 3弦 · 7品), user names the note (e.g. E2)
    */
   function generateQuestion(options, previousKey) {
     const bounds = getFretBounds(options);
     const { minFret, maxFret } = bounds;
+    const quizMode = options.quizMode === 'fret-to-note' ? 'fret-to-note' : 'note-to-fret';
     const notePool = options.notePool || 'chromatic'; // 'chromatic' | 'natural'
     const stringFilter = options.stringFilter || 'any'; // 'any' | 'random' | 'E' | 'A' | 'D' | 'G'
-    const showOctave = Boolean(options.showOctave);
+    const showOctave = options.showOctave !== undefined ? Boolean(options.showOctave) : true;
     const accidentalMode = options.accidentalMode || 'mixed';
 
     let targetString = null;
@@ -2116,6 +2201,7 @@ input[type="range"]::-webkit-slider-thumb {
       for (let fret = minFret; fret <= maxFret; fret++) {
         const midi = str.openMidi + fret;
         const pc = getPitchClass(midi);
+        const oct = getOctave(midi);
         if (notePool === 'natural' && !NATURAL_PCS.has(pc)) {
           continue;
         }
@@ -2123,15 +2209,53 @@ input[type="range"]::-webkit-slider-thumb {
           stringId: str.id,
           stringNum: str.num,
           stringLabel: str.short,
+          openNote: str.openNote,
           fret,
           midi,
           pitchClass: pc,
-          octave: getOctave(midi)
+          octave: oct,
+          noteLabel: formatCompactNoteWithOctave(pc, oct, accidentalMode)
         });
       }
     }
 
-    // Group by target unit (exact MIDI if showOctave, otherwise pitchClass)
+    // MODE B: Give String + Fret -> Recall Note Name (always has a single exact pitch & octave!)
+    if (quizMode === 'fret-to-note') {
+      let candidates = positions;
+      if (candidates.length > 1 && previousKey) {
+        const filtered = candidates.filter(p => `pos:${p.stringId}:${p.fret}` !== previousKey);
+        if (filtered.length > 0) candidates = filtered;
+      }
+
+      const pos = pickRandomItem(candidates);
+      const key = `pos:${pos.stringId}:${pos.fret}`;
+      const posStrObj = BASS_STRINGS.find(s => s.id === pos.stringId) || null;
+
+      // Format exact answer (always show scientific octave like E1 / E2 / E3!)
+      const exactAnswer = formatNoteDisplay(pos.pitchClass, pos.octave, accidentalMode, true);
+      const answerMain = showOctave
+        ? exactAnswer.main
+        : `${formatNoteDisplay(pos.pitchClass, null, accidentalMode, false).main} (${exactAnswer.main})`;
+
+      return {
+        quizMode: 'fret-to-note',
+        key,
+        pitchClass: pos.pitchClass,
+        octave: pos.octave,
+        // Prompt shown before reveal: string & fret
+        displayMain: `${pos.stringNum}弦 ${pos.fret}品`,
+        displayAlt: `${pos.stringId}弦（空弦 ${pos.openNote}）· 第 ${pos.fret} 品`,
+        // Answer shown upon reveal
+        answerMain,
+        answerAlt: exactAnswer.alt,
+        targetString: posStrObj,
+        bounds,
+        matches: [pos],
+        referenceMidi: pos.midi
+      };
+    }
+
+    // MODE A: Give Note Name -> Find Fretboard Position(s)
     const groups = new Map();
     for (const pos of positions) {
       const key = showOctave ? `m:${pos.midi}` : `pc:${pos.pitchClass}`;
@@ -2159,16 +2283,29 @@ input[type="range"]::-webkit-slider-thumb {
       showOctave
     );
 
+    // Even when showOctave is off, summarize the octaves present in this range (e.g. "含 E1 · E2 · E3")
+    const distinctOctaveNotes = Array.from(
+      new Set([...matches].sort((a, b) => a.midi - b.midi).map(m => m.noteLabel))
+    );
+    let altText = display.alt;
+    if (!showOctave && distinctOctaveNotes.length > 0) {
+      const octHint = `含 ${distinctOctaveNotes.join(' · ')}`;
+      altText = altText ? `${altText}  |  ${octHint}` : octHint;
+    }
+
     // Choose a representative MIDI note for audio playback (prefer middle of matches)
     const sortedMidis = [...matches].sort((a, b) => a.midi - b.midi);
     const referenceMidi = sortedMidis[Math.floor(sortedMidis.length / 2)].midi;
 
     return {
+      quizMode: 'note-to-fret',
       key: chosenKey,
       pitchClass: sample.pitchClass,
       octave: showOctave ? sample.octave : null,
       displayMain: display.main,
-      displayAlt: display.alt,
+      displayAlt: altText,
+      answerMain: display.main,
+      answerAlt: altText,
       targetString,
       bounds,
       matches,
@@ -2178,7 +2315,7 @@ input[type="range"]::-webkit-slider-thumb {
 
   /**
    * Renders a crisp interactive SVG 4-string bass fretboard highlighting
-   * the active fret zone and all matching note positions.
+   * the active fret zone and all matching note positions with exact octave names (E1/E2/E3).
    */
   function renderFretboardSVG(container, question, maxFrets, onDotClick) {
     if (!container || !question) return;
@@ -2191,12 +2328,12 @@ input[type="range"]::-webkit-slider-thumb {
     const endFret = question.bounds.mode === 'default' ? 12 : maxFrets;
     const fretCount = endFret - startFret;
 
-    const leftPad = 42;
-    const rightPad = 18;
+    const leftPad = 48;
+    const rightPad = 20;
     const topPad = 24;
     const bottomPad = 26;
-    const fretWidth = fretCount <= 12 ? 36 : 30;
-    const stringSpacing = 26;
+    const fretWidth = fretCount <= 12 ? 38 : 32;
+    const stringSpacing = 27;
     const boardHeight = stringSpacing * 3;
     const svgWidth = leftPad + (fretCount + 1) * fretWidth + rightPad;
     const svgHeight = topPad + boardHeight + bottomPad;
@@ -2316,22 +2453,22 @@ input[type="range"]::-webkit-slider-thumb {
       }
     }
 
-    // Bass Strings (G, D, A, E from top to bottom)
+    // Bass Strings (G2, D2, A1, E1 from top to bottom)
     BASS_STRINGS.forEach((str, sIdx) => {
       const y = topPad + sIdx * stringSpacing;
       const isDimmedString = question.targetString && question.targetString.id !== str.id;
 
-      // String name on the far left
+      // Open string pitch with octave on the far left (G2 / D2 / A1 / E1)
       const label = el('text', {
-        x: 18,
+        x: 21,
         y: y + 4,
         'text-anchor': 'middle',
         fill: isDimmedString ? '#4c5363' : '#cbd5e1',
-        'font-size': 12,
+        'font-size': 11.5,
         'font-weight': '700',
         'font-family': 'ui-monospace, Menlo, monospace'
       });
-      label.textContent = str.id;
+      label.textContent = str.openNote;
       svg.appendChild(label);
 
       // String wire
@@ -2345,7 +2482,7 @@ input[type="range"]::-webkit-slider-thumb {
       }));
     });
 
-    // Matching Note Dots (clickable to audition exact pitch!)
+    // Matching Note Dots showing exact Note + Octave (e.g. E1, E2, E3, C#2)
     BASS_STRINGS.forEach((str, sIdx) => {
       const y = topPad + sIdx * stringSpacing;
       for (let f = startFret; f <= endFret; f++) {
@@ -2355,11 +2492,12 @@ input[type="range"]::-webkit-slider-thumb {
         const idx = f - startFret;
         const cx = leftPad + idx * fretWidth + fretWidth * 0.5;
         const g = el('g', { style: 'cursor: pointer;' });
+        const noteStr = match.noteLabel || `${SHARP_NAMES[match.pitchClass]}${match.octave}`;
 
         const dot = el('circle', {
           cx,
           cy: y,
-          r: 10.5,
+          r: 12.5,
           fill: f === 0 ? '#f5a623' : '#2dd4bf',
           stroke: '#0b0d11',
           'stroke-width': 2
@@ -2368,14 +2506,14 @@ input[type="range"]::-webkit-slider-thumb {
 
         const dotText = el('text', {
           x: cx,
-          y: y + 3.5,
+          y: y + 3.3,
           'text-anchor': 'middle',
           fill: '#071312',
-          'font-size': 9.5,
+          'font-size': noteStr.length >= 3 ? 8.2 : 9.5,
           'font-weight': '800',
           'font-family': 'ui-monospace, Menlo, monospace'
         });
-        dotText.textContent = String(f);
+        dotText.textContent = noteStr;
         g.appendChild(dotText);
 
         g.addEventListener('click', (evt) => {
@@ -2397,7 +2535,10 @@ input[type="range"]::-webkit-slider-thumb {
     BASS_STRINGS,
     SHARP_NAMES,
     FLAT_NAMES,
+    getOctave,
+    getPitchClass,
     getFretBounds,
+    formatCompactNoteWithOctave,
     generateQuestion,
     renderFretboardSVG
   };
@@ -2416,6 +2557,9 @@ input[type="range"]::-webkit-slider-thumb {
   };
 
   const TIMBRE_LABELS = {
+    clave: '清脆响棒',
+    cowbell: '明亮牛铃',
+    bell: '高穿透铃音',
     woodblock: '木鱼',
     click: '电子滴答',
     rimshot: '军鼓边击',
@@ -2431,14 +2575,15 @@ input[type="range"]::-webkit-slider-thumb {
     constructor() {
       this.ctx = null;
       this.noiseBuffer = null;
+      this.metroBus = null;
 
       // Metronome state
       this.isRunning = false;
       this.bpm = 80;
       this.timeSignature = '4/4';
-      this.timbre = 'woodblock';
+      this.timbre = 'clave';
       this.accentFirst = true;
-      this.volume = 0.8;
+      this.volume = 0.85;
 
       // Lookahead scheduler parameters (Chris Wilson pattern)
       this.lookaheadMs = 25;
@@ -2451,6 +2596,9 @@ input[type="range"]::-webkit-slider-thumb {
       // Listeners for beat events (UI + Fretboard sync)
       this.onBeatCallback = null;
 
+      // Active preview bass pluck voice (for smooth voice-stealing on rapid taps)
+      this.activePluck = null;
+
       // Active tuner sustain node
       this.sustainNodes = null;
       this.sustainMidi = null;
@@ -2461,11 +2609,37 @@ input[type="range"]::-webkit-slider-thumb {
         const AudioCtx = global.AudioContext || global.webkitAudioContext;
         this.ctx = new AudioCtx();
         this.noiseBuffer = this._createNoiseBuffer(this.ctx);
+        this.metroBus = this._createMetroLoudnessBus(this.ctx);
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume();
       }
       return this.ctx;
+    }
+
+    /**
+     * Soft-saturation loudness bus so crisp high-volume metronome clicks
+     * cut clearly through bass guitar frequencies without digital clipping.
+     */
+    _createMetroLoudnessBus(ctx) {
+      const preGain = ctx.createGain();
+      preGain.gain.value = 1.35;
+
+      const shaper = ctx.createWaveShaper();
+      const samples = 1024;
+      const curve = new Float32Array(samples);
+      const drive = 1.55;
+      const norm = Math.tanh(drive);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / (samples - 1) - 1;
+        curve[i] = Math.tanh(x * drive) / norm;
+      }
+      shaper.curve = curve;
+      shaper.oversample = '2x';
+
+      preGain.connect(shaper);
+      shaper.connect(ctx.destination);
+      return preGain;
     }
 
     unlock() {
@@ -2593,31 +2767,155 @@ input[type="range"]::-webkit-slider-thumb {
     _scheduleClickSound(time, accentLevel) {
       const ctx = this.ctx;
       if (!ctx || this.volume <= 0.001) return;
+      const out = this.metroBus || ctx.destination;
 
-      const gainScale = this.volume * (accentLevel === 2 ? 1.0 : accentLevel === 1 ? 0.78 : 0.62);
+      const gainScale = this.volume * (accentLevel === 2 ? 1.0 : accentLevel === 1 ? 0.8 : 0.66);
 
       switch (this.timbre) {
+        case 'clave':
+          this._synthClave(ctx, out, time, accentLevel, gainScale);
+          break;
+        case 'cowbell':
+          this._synthCowbell(ctx, out, time, accentLevel, gainScale);
+          break;
+        case 'bell':
+          this._synthCrystalBell(ctx, out, time, accentLevel, gainScale);
+          break;
         case 'woodblock':
-          this._synthWoodblock(ctx, time, accentLevel, gainScale);
+          this._synthWoodblock(ctx, out, time, accentLevel, gainScale);
           break;
         case 'click':
-          this._synthDigitalClick(ctx, time, accentLevel, gainScale);
+          this._synthDigitalClick(ctx, out, time, accentLevel, gainScale);
           break;
         case 'rimshot':
-          this._synthRimshot(ctx, time, accentLevel, gainScale);
+          this._synthRimshot(ctx, out, time, accentLevel, gainScale);
           break;
         case 'hihat':
-          this._synthHiHat(ctx, time, accentLevel, gainScale);
+          this._synthHiHat(ctx, out, time, accentLevel, gainScale);
           break;
         case 'sub':
-          this._synthSubThump(ctx, time, accentLevel, gainScale);
+          this._synthSubThump(ctx, out, time, accentLevel, gainScale);
           break;
         default:
-          this._synthWoodblock(ctx, time, accentLevel, gainScale);
+          this._synthClave(ctx, out, time, accentLevel, gainScale);
       }
     }
 
-    _synthWoodblock(ctx, time, accentLevel, vol) {
+    /**
+     * Bright, high-volume rosewood clave with crisp 2.4kHz projection
+     * that cuts effortlessly through low-end bass frequencies.
+     */
+    _synthClave(ctx, out, time, accentLevel, vol) {
+      const mainFreq = accentLevel === 2 ? 2520 : accentLevel === 1 ? 2220 : 1980;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const peak = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(mainFreq * 1.12, time);
+      osc1.frequency.exponentialRampToValueAtTime(mainFreq, time + 0.008);
+
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(mainFreq * 2.15, time);
+
+      peak.type = 'peaking';
+      peak.frequency.setValueAtTime(mainFreq, time);
+      peak.Q.setValueAtTime(3.5, time);
+      peak.gain.setValueAtTime(6.0, time);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 1.15, time + 0.0018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+
+      osc1.connect(peak);
+      osc2.connect(peak);
+      peak.connect(gain);
+      gain.connect(out);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + 0.06);
+      osc2.stop(time + 0.06);
+    }
+
+    /**
+     * Classic bright studio cowbell (dual metallic partials + sharp stick attack).
+     */
+    _synthCowbell(ctx, out, time, accentLevel, vol) {
+      const f1 = accentLevel === 2 ? 650 : accentLevel === 1 ? 595 : 555;
+      const f2 = f1 * 1.49;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const bp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = 'square';
+      osc2.type = 'square';
+      osc1.frequency.setValueAtTime(f1, time);
+      osc2.frequency.setValueAtTime(f2, time);
+
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(f2 * 1.18, time);
+      bp.Q.setValueAtTime(2.2, time);
+
+      const decay = accentLevel === 2 ? 0.115 : 0.075;
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 1.1, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(vol * 0.35, time + 0.022);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+      osc1.connect(bp);
+      osc2.connect(bp);
+      bp.connect(gain);
+      gain.connect(out);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + decay + 0.01);
+      osc2.stop(time + decay + 0.01);
+    }
+
+    /**
+     * High-penetration crystal bell / triangle ping (2.1kHz - 3.9kHz ear sensitivity peak).
+     */
+    _synthCrystalBell(ctx, out, time, accentLevel, vol) {
+      const base = accentLevel === 2 ? 2637 : accentLevel === 1 ? 2349 : 2093;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      const g2 = ctx.createGain();
+      const master = ctx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(base, time);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(base * 1.5, time);
+
+      g1.gain.value = 0.85;
+      g2.gain.value = 0.45;
+
+      const decay = accentLevel === 2 ? 0.12 : 0.08;
+      master.gain.setValueAtTime(0.0001, time);
+      master.gain.linearRampToValueAtTime(vol * 1.05, time + 0.0015);
+      master.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+      osc1.connect(g1);
+      osc2.connect(g2);
+      g1.connect(master);
+      g2.connect(master);
+      master.connect(out);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + decay + 0.01);
+      osc2.stop(time + decay + 0.01);
+    }
+
+    _synthWoodblock(ctx, out, time, accentLevel, vol) {
       const baseFreq = accentLevel === 2 ? 1050 : accentLevel === 1 ? 860 : 720;
 
       const osc = ctx.createOscillator();
@@ -2637,13 +2935,13 @@ input[type="range"]::-webkit-slider-thumb {
       filter.Q.setValueAtTime(3.2, time);
 
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.9, time + 0.003);
+      gain.gain.linearRampToValueAtTime(vol * 0.98, time + 0.003);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
 
       osc.connect(filter);
       osc2.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       osc.start(time);
       osc2.start(time);
@@ -2651,39 +2949,39 @@ input[type="range"]::-webkit-slider-thumb {
       osc2.stop(time + 0.06);
     }
 
-    _synthDigitalClick(ctx, time, accentLevel, vol) {
-      const freq = accentLevel === 2 ? 1760 : accentLevel === 1 ? 1320 : 1046;
+    _synthDigitalClick(ctx, out, time, accentLevel, vol) {
+      const freq = accentLevel === 2 ? 1860 : accentLevel === 1 ? 1420 : 1140;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.type = 'sine';
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, time);
 
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.7, time + 0.002);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+      gain.gain.linearRampToValueAtTime(vol * 0.92, time + 0.0018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       osc.start(time);
-      osc.stop(time + 0.045);
+      osc.stop(time + 0.05);
     }
 
-    _synthRimshot(ctx, time, accentLevel, vol) {
+    _synthRimshot(ctx, out, time, accentLevel, vol) {
       // Short resonant body + crisp noise transient
       const osc = ctx.createOscillator();
       const oscGain = ctx.createGain();
       osc.type = 'triangle';
-      const bodyFreq = accentLevel === 2 ? 480 : 340;
+      const bodyFreq = accentLevel === 2 ? 520 : 370;
       osc.frequency.setValueAtTime(bodyFreq, time);
       osc.frequency.exponentialRampToValueAtTime(bodyFreq * 0.48, time + 0.035);
 
-      oscGain.gain.setValueAtTime(vol * 0.65, time);
+      oscGain.gain.setValueAtTime(vol * 0.78, time);
       oscGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
 
       osc.connect(oscGain);
-      oscGain.connect(ctx.destination);
+      oscGain.connect(out);
       osc.start(time);
       osc.stop(time + 0.05);
 
@@ -2692,45 +2990,45 @@ input[type="range"]::-webkit-slider-thumb {
         noise.buffer = this.noiseBuffer;
         const hp = ctx.createBiquadFilter();
         hp.type = 'bandpass';
-        hp.frequency.setValueAtTime(accentLevel === 2 ? 2600 : 1900, time);
+        hp.frequency.setValueAtTime(accentLevel === 2 ? 2750 : 2050, time);
         hp.Q.setValueAtTime(1.8, time);
 
         const nGain = ctx.createGain();
-        nGain.gain.setValueAtTime(vol * 0.75, time);
-        nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+        nGain.gain.setValueAtTime(vol * 0.9, time);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
 
         noise.connect(hp);
         hp.connect(nGain);
-        nGain.connect(ctx.destination);
+        nGain.connect(out);
         noise.start(time);
-        noise.stop(time + 0.04);
+        noise.stop(time + 0.042);
       }
     }
 
-    _synthHiHat(ctx, time, accentLevel, vol) {
+    _synthHiHat(ctx, out, time, accentLevel, vol) {
       if (!this.noiseBuffer) return;
       const noise = ctx.createBufferSource();
       noise.buffer = this.noiseBuffer;
 
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
-      hp.frequency.setValueAtTime(accentLevel === 2 ? 6200 : 7800, time);
+      hp.frequency.setValueAtTime(accentLevel === 2 ? 5800 : 7400, time);
 
       const gain = ctx.createGain();
-      const decay = accentLevel === 2 ? 0.095 : 0.045;
+      const decay = accentLevel === 2 ? 0.1 : 0.05;
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.65, time + 0.002);
+      gain.gain.linearRampToValueAtTime(vol * 0.82, time + 0.002);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
 
       noise.connect(hp);
       hp.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       noise.start(time);
       noise.stop(time + decay + 0.01);
     }
 
-    _synthSubThump(ctx, time, accentLevel, vol) {
+    _synthSubThump(ctx, out, time, accentLevel, vol) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
@@ -2741,35 +3039,53 @@ input[type="range"]::-webkit-slider-thumb {
       osc.frequency.exponentialRampToValueAtTime(endF, time + 0.07);
 
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.95, time + 0.004);
+      gain.gain.linearRampToValueAtTime(vol * 0.98, time + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.095);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       osc.start(time);
       osc.stop(time + 0.1);
     }
 
     /**
-     * Warm electric bass pluck synth with harmonics so low E1 (41.2Hz)
-     * remains clearly audible even on small smartphone speakers.
+     * Warm electric bass pluck synth with natural long sustain and harmonics
+     * so low E1 (41.2Hz) remains full and clearly audible for ear-matching.
      */
-    playBassNote(midi, durationSec = 1.25) {
+    playBassNote(midi, durationSec = 2.8) {
       const ctx = this.ensureContext();
       const now = ctx.currentTime + 0.005;
       const freq = midiToFreq(midi);
+      const dur = Math.max(0.8, durationSec);
+
+      // Gently release any previous preview pluck so rapid taps never get muddy
+      if (this.activePluck) {
+        const prev = this.activePluck;
+        this.activePluck = null;
+        try {
+          prev.masterGain.gain.cancelScheduledValues(now);
+          prev.masterGain.gain.setValueAtTime(Math.max(0.0001, prev.masterGain.gain.value), now);
+          prev.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          const killAt = now + 0.065;
+          prev.oscFund.stop(killAt);
+          prev.oscHarm.stop(killAt);
+          prev.oscOct.stop(killAt);
+        } catch (_) {
+          // Ignore already stopped oscillators
+        }
+      }
 
       const masterGain = ctx.createGain();
       const filter = ctx.createBiquadFilter();
 
-      // Low-pass filter envelope simulates fingerstyle bass pluck
+      // Warm low-pass filter envelope: crisp initial pluck settling into rich harmonic body
       filter.type = 'lowpass';
-      filter.Q.setValueAtTime(1.8, now);
-      filter.frequency.setValueAtTime(Math.min(1800, freq * 8), now);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 2.8), now + 0.28);
+      filter.Q.setValueAtTime(1.6, now);
+      filter.frequency.setValueAtTime(Math.min(2100, freq * 9), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 3.8), now + 0.55);
 
-      // Fundamental + warm sawtooth harmonics
+      // Fundamental + warm sawtooth + octave harmonics
       const oscFund = ctx.createOscillator();
       oscFund.type = 'triangle';
       oscFund.frequency.setValueAtTime(freq, now);
@@ -2783,16 +3099,19 @@ input[type="range"]::-webkit-slider-thumb {
       oscOct.frequency.setValueAtTime(freq * 2, now);
 
       const fundGain = ctx.createGain();
-      fundGain.gain.value = 0.6;
+      fundGain.gain.value = 0.62;
       const harmGain = ctx.createGain();
-      harmGain.gain.value = 0.28;
+      harmGain.gain.value = 0.3;
       const octGain = ctx.createGain();
-      octGain.gain.value = 0.25;
+      octGain.gain.value = 0.28;
 
+      // Realistic electric bass envelope: pluck transient -> long singing sustain plateau -> smooth decay
+      const sustainEnd = now + dur * 0.76;
       masterGain.gain.setValueAtTime(0.0001, now);
-      masterGain.gain.linearRampToValueAtTime(0.55, now + 0.012);
-      masterGain.gain.exponentialRampToValueAtTime(0.28, now + 0.25);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      masterGain.gain.linearRampToValueAtTime(0.64, now + 0.014);
+      masterGain.gain.exponentialRampToValueAtTime(0.46, now + 0.28);
+      masterGain.gain.linearRampToValueAtTime(0.26, sustainEnd);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       oscFund.connect(fundGain);
       oscHarm.connect(harmGain);
@@ -2809,10 +3128,18 @@ input[type="range"]::-webkit-slider-thumb {
       oscHarm.start(now);
       oscOct.start(now);
 
-      const stopAt = now + durationSec + 0.05;
+      const stopAt = now + dur + 0.05;
       oscFund.stop(stopAt);
       oscHarm.stop(stopAt);
       oscOct.stop(stopAt);
+
+      const voice = { oscFund, oscHarm, oscOct, masterGain };
+      this.activePluck = voice;
+      oscFund.onended = () => {
+        if (this.activePluck === voice) {
+          this.activePluck = null;
+        }
+      };
     }
 
     /**
@@ -2821,7 +3148,7 @@ input[type="range"]::-webkit-slider-thumb {
     toggleTunerTone(midi, sustain = true) {
       if (!sustain) {
         this.stopTunerTone();
-        this.playBassNote(midi, 2.2);
+        this.playBassNote(midi, 3.2);
         return null;
       }
 
@@ -3398,10 +3725,11 @@ input[type="range"]::-webkit-slider-thumb {
   const DEFAULT_PREFS = {
     bpm: 80,
     timeSignature: '4/4',
-    timbre: 'woodblock',
+    timbre: 'clave',
     accentFirst: true,
-    volume: 80,
+    volume: 85,
     trainerEnabled: true,
+    quizMode: 'note-to-fret',   // 'note-to-fret' | 'fret-to-note'
     triggerMode: 'manual',      // 'manual' | 'metronome'
     changeEvery: '1bar',        // '1beat' | '2beats' | '1bar' | '2bars' | '4bars'
     fullFret: false,            // switch 1: 0 - maxFrets
@@ -3410,16 +3738,27 @@ input[type="range"]::-webkit-slider-thumb {
     notePool: 'chromatic',      // 'chromatic' | 'natural'
     accidentalMode: 'mixed',    // 'mixed' | 'sharp' | 'flat' | 'both'
     stringFilter: 'any',        // 'any' | 'random' | 'E' | 'A' | 'D' | 'G'
-    showOctave: false,
+    showOctave: true,
     autoPlayTone: false,
-    autoRevealLastBeat: false
+    autoRevealLastBeat: false,
+    _v2Migrated: true
   };
 
   function loadPrefs() {
     try {
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_PREFS };
-      return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      const merged = { ...DEFAULT_PREFS, ...parsed };
+      // One-time v2 upgrade: switch on E1/E2/E3 octave display & crisp high-projection clave timbre
+      if (!parsed._v2Migrated) {
+        merged.showOctave = true;
+        merged.timbre = 'clave';
+        merged.volume = Math.max(Number(merged.volume) || 80, 85);
+        merged._v2Migrated = true;
+        savePrefs(merged);
+      }
+      return merged;
     } catch (_) {
       return { ...DEFAULT_PREFS };
     }
@@ -3439,6 +3778,7 @@ input[type="range"]::-webkit-slider-thumb {
   // Runtime state
   let currentQuestion = null;
   let manualFretVisible = false;
+  let fretNoteAnswerRevealed = false;
   let tempAutoRevealVisible = false;
   let practiceCount = 0;
   let tapTimestamps = [];
@@ -3491,12 +3831,16 @@ input[type="range"]::-webkit-slider-thumb {
     // Trainer
     trainerToggle: document.getElementById('trainerToggle'),
     trainerBody: document.getElementById('trainerBody'),
+    quizModeGroup: document.getElementById('quizModeGroup'),
     noteStage: document.getElementById('noteStage'),
     activeRangeTag: document.getElementById('activeRangeTag'),
     targetStringTag: document.getElementById('targetStringTag'),
     practiceCountTag: document.getElementById('practiceCountTag'),
     noteMain: document.getElementById('noteMain'),
     noteAlt: document.getElementById('noteAlt'),
+    answerRevealBox: document.getElementById('answerRevealBox'),
+    answerRevealMain: document.getElementById('answerRevealMain'),
+    answerRevealAlt: document.getElementById('answerRevealAlt'),
     stageHint: document.getElementById('stageHint'),
     syncProgressWrap: document.getElementById('syncProgressWrap'),
     syncProgressFill: document.getElementById('syncProgressFill'),
@@ -4126,14 +4470,79 @@ input[type="range"]::-webkit-slider-thumb {
     }
   }
 
+  function updateStageQuestionUI() {
+    if (!currentQuestion) return;
+    const isFretToNote = currentQuestion.quizMode === 'fret-to-note';
+    const isMetroMode = prefs.triggerMode === 'metronome';
+
+    dom.noteMain.textContent = currentQuestion.displayMain;
+    dom.noteAlt.textContent = currentQuestion.displayAlt;
+
+    if (isFretToNote) {
+      dom.noteMain.classList.add('fret-prompt-text');
+      dom.noteMain.style.fontSize = '';
+    } else {
+      dom.noteMain.classList.remove('fret-prompt-text');
+      dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '84px';
+    }
+
+    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
+    if (isFretToNote && currentQuestion.targetString) {
+      dom.targetStringTag.textContent = `给弦品答音名 · ${currentQuestion.targetString.short}`;
+      dom.targetStringTag.classList.add('highlight');
+    } else if (currentQuestion.targetString) {
+      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
+      dom.targetStringTag.classList.add('highlight');
+    } else {
+      dom.targetStringTag.textContent = '任意弦';
+      dom.targetStringTag.classList.remove('highlight');
+    }
+
+    // Answer Flashcard Badge & Stage Hint
+    if (isFretToNote) {
+      const showAns = fretNoteAnswerRevealed || tempAutoRevealVisible;
+      dom.answerRevealBox.classList.remove('hidden');
+      dom.answerRevealBox.classList.toggle('revealed', showAns);
+      if (showAns) {
+        dom.answerRevealMain.textContent = `答案：${currentQuestion.answerMain}`;
+        dom.answerRevealAlt.textContent = currentQuestion.answerAlt || '';
+      } else {
+        dom.answerRevealMain.textContent = '? 点卡片或下方「看答案」揭晓音名';
+        dom.answerRevealAlt.textContent = '';
+      }
+      dom.stageHint.textContent = showAns ? '再点一次卡片进入下一题 →' : '先在心里想出音名（含 E1/E2/E3 八度）';
+      dom.nextNoteBtn.textContent = '下一题 →';
+    } else {
+      dom.answerRevealBox.classList.add('hidden');
+      dom.stageHint.textContent = '点此处或下方按钮出下一个音';
+      dom.nextNoteBtn.textContent = '下一个音 →';
+    }
+
+    dom.stageHint.classList.toggle('hidden', isMetroMode);
+  }
+
   function updateFretboardPanelVisibility() {
-    const shouldShow = manualFretVisible || tempAutoRevealVisible;
+    const isFretToNote = prefs.quizMode === 'fret-to-note';
+    const manualShown = isFretToNote ? fretNoteAnswerRevealed : manualFretVisible;
+    const shouldShow = manualShown || tempAutoRevealVisible;
+
     dom.fretboardPanel.classList.toggle('collapsed', !shouldShow);
-    dom.revealFretBtn.classList.toggle('active', manualFretVisible);
-    dom.revealFretBtn.setAttribute('aria-pressed', String(manualFretVisible));
-    dom.revealFretBtn.innerHTML = manualFretVisible
-      ? '<span class="btn-icon">◎</span> 隐藏位置'
-      : '<span class="btn-icon">◎</span> 显示位置';
+    dom.revealFretBtn.classList.toggle('active', manualShown);
+    dom.revealFretBtn.setAttribute('aria-pressed', String(manualShown));
+
+    if (isFretToNote) {
+      dom.revealFretBtn.innerHTML = manualShown
+        ? '<span class="btn-icon">◎</span> 隐藏答案'
+        : '<span class="btn-icon">◎</span> 看答案';
+    } else {
+      dom.revealFretBtn.innerHTML = manualShown
+        ? '<span class="btn-icon">◎</span> 隐藏位置'
+        : '<span class="btn-icon">◎</span> 显示位置';
+    }
+
+    if (isFretToNote) {
+      updateStageQuestionUI();
+    }
 
     if (shouldShow && currentQuestion) {
       renderCurrentFretboard();
@@ -4143,7 +4552,7 @@ input[type="range"]::-webkit-slider-thumb {
   function renderCurrentFretboard() {
     if (!currentQuestion) return;
     const matchSummary = currentQuestion.matches
-      .map(m => `${m.stringId}${m.fret}品`)
+      .map(m => `${m.stringNum}弦${m.fret}品(${m.noteLabel})`)
       .join(' · ');
     dom.fretboardMatches.textContent = matchSummary;
     renderFretboardSVG(
@@ -4152,7 +4561,7 @@ input[type="range"]::-webkit-slider-thumb {
       prefs.maxFrets,
       (match) => {
         audio.unlock();
-        audio.playBassNote(match.midi, 1.3);
+        audio.playBassNote(match.midi, 2.8);
       }
     );
   }
@@ -4166,28 +4575,17 @@ input[type="range"]::-webkit-slider-thumb {
     }
     const prevKey = currentQuestion ? currentQuestion.key : null;
     currentQuestion = generateQuestion(prefs, prevKey);
+    fretNoteAnswerRevealed = false;
+
     if (!isConfigRefresh) {
       practiceCount += 1;
     }
 
-    // Update visual display
-    dom.noteMain.textContent = currentQuestion.displayMain;
-    dom.noteAlt.textContent = currentQuestion.displayAlt;
-
-    // Responsive font size for longer strings like "C#3" or "F#"
-    dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '86px';
-
-    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
-    if (currentQuestion.targetString) {
-      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
-      dom.targetStringTag.classList.add('highlight');
-    } else {
-      dom.targetStringTag.textContent = '任意弦';
-      dom.targetStringTag.classList.remove('highlight');
-    }
-
     dom.practiceCountTag.textContent = `第 ${practiceCount} 题`;
     dom.totalNotesStat.textContent = String(practiceCount);
+
+    updateStageQuestionUI();
+    updateFretboardPanelVisibility();
 
     // Pop animation
     dom.noteMain.classList.remove('pop');
@@ -4200,14 +4598,9 @@ input[type="range"]::-webkit-slider-thumb {
       dom.noteStage.classList.remove('pulse');
     }, 180);
 
-    // Refresh fretboard if currently visible
-    if (manualFretVisible || tempAutoRevealVisible) {
-      renderCurrentFretboard();
-    }
-
-    // Optional reference tone
+    // Optional reference tone (longer natural bass sustain!)
     if (prefs.autoPlayTone && !isConfigRefresh && (isFromMetronome || practiceCount > 1)) {
-      audio.playBassNote(currentQuestion.referenceMidi, 1.0);
+      audio.playBassNote(currentQuestion.referenceMidi, 2.4);
     }
 
     updateCheckinButtonPrompt();
@@ -4372,33 +4765,60 @@ input[type="range"]::-webkit-slider-thumb {
       savePrefs(prefs);
     });
 
+    // Quiz Mode Switcher (Note -> Fret vs String+Fret -> Note)
+    dom.quizModeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qmode]');
+      if (!btn) return;
+      prefs.quizMode = btn.dataset.qmode;
+      setActiveInGroup(dom.quizModeGroup, 'qmode', prefs.quizMode);
+      tempAutoRevealVisible = false;
+      fretNoteAnswerRevealed = false;
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
     // Note stage tap & Next Note button
-    const triggerManualNext = () => {
+    const triggerDirectNext = () => {
       audio.unlock();
       tempAutoRevealVisible = false;
       nextQuestion('manual');
-      updateFretboardPanelVisibility();
     };
-    dom.noteStage.addEventListener('click', triggerManualNext);
+    const triggerStageTap = () => {
+      audio.unlock();
+      // In "String+Fret -> Note" manual mode, 1st tap flips flashcard to reveal answer, 2nd tap goes to next question!
+      if (prefs.quizMode === 'fret-to-note' && prefs.triggerMode === 'manual' && !fretNoteAnswerRevealed) {
+        notifyManualPracticeActivity();
+        fretNoteAnswerRevealed = true;
+        updateFretboardPanelVisibility();
+        return;
+      }
+      triggerDirectNext();
+    };
+    dom.noteStage.addEventListener('click', triggerStageTap);
     dom.noteStage.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        triggerManualNext();
+        triggerStageTap();
       }
     });
-    dom.nextNoteBtn.addEventListener('click', triggerManualNext);
+    dom.nextNoteBtn.addEventListener('click', triggerDirectNext);
 
-    // Reference Bass Tone button
+    // Reference Bass Tone button (extended natural sustain: 3.0s)
     dom.playRefToneBtn.addEventListener('click', () => {
       if (!currentQuestion) return;
       audio.unlock();
-      audio.playBassNote(currentQuestion.referenceMidi, 1.4);
+      audio.playBassNote(currentQuestion.referenceMidi, 3.0);
     });
 
-    // Reveal Fretboard button
+    // Reveal Fretboard / Answer button
     dom.revealFretBtn.addEventListener('click', () => {
-      manualFretVisible = !manualFretVisible;
-      if (!manualFretVisible) tempAutoRevealVisible = false;
+      if (prefs.quizMode === 'fret-to-note') {
+        fretNoteAnswerRevealed = !fretNoteAnswerRevealed;
+        if (!fretNoteAnswerRevealed) tempAutoRevealVisible = false;
+      } else {
+        manualFretVisible = !manualFretVisible;
+        if (!manualFretVisible) tempAutoRevealVisible = false;
+      }
       updateFretboardPanelVisibility();
     });
 
@@ -4614,7 +5034,7 @@ input[type="range"]::-webkit-slider-thumb {
         setMetronomeRunning(!audio.isRunning);
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
-        triggerManualNext();
+        triggerStageTap();
       }
     });
   }
@@ -4648,6 +5068,7 @@ input[type="range"]::-webkit-slider-thumb {
 
     dom.trainerToggle.checked = Boolean(prefs.trainerEnabled);
     dom.trainerBody.classList.toggle('hidden', !prefs.trainerEnabled);
+    setActiveInGroup(dom.quizModeGroup, 'qmode', prefs.quizMode || 'note-to-fret');
     setActiveInGroup(dom.triggerModeGroup, 'mode', prefs.triggerMode);
     setActiveInGroup(dom.changeEveryGroup, 'interval', prefs.changeEvery);
     setActiveInGroup(dom.maxFretGroup, 'maxfret', prefs.maxFrets);
@@ -4671,16 +5092,11 @@ input[type="range"]::-webkit-slider-thumb {
     // Generate initial note without starting session timer yet
     currentQuestion = generateQuestion(prefs, null);
     practiceCount = 1;
-    dom.noteMain.textContent = currentQuestion.displayMain;
-    dom.noteAlt.textContent = currentQuestion.displayAlt;
-    dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '86px';
-    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
-    if (currentQuestion.targetString) {
-      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
-      dom.targetStringTag.classList.add('highlight');
-    }
+    fretNoteAnswerRevealed = false;
     dom.practiceCountTag.textContent = '第 1 题';
     dom.totalNotesStat.textContent = '1';
+    updateStageQuestionUI();
+    updateFretboardPanelVisibility();
     renderSessionTimer();
     updateTimerStatusUI();
     renderCheckinUI(false);

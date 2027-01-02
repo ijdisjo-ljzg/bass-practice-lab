@@ -21,7 +21,7 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <div>
           <h1 class="brand-title">BASS LAB</h1>
-          <p class="brand-sub">标准四弦贝斯 · E A D G</p>
+          <p class="brand-sub">标准四弦贝斯 · E1 A1 D2 G2</p>
         </div>
       </div>
       <div class="header-actions">
@@ -82,7 +82,7 @@
         <details class="sub-drawer" id="metroDetails" open>
           <summary class="sub-drawer-summary">
             <span>拍号与音色设置</span>
-            <span class="summary-preview" id="metroSummaryPreview">4/4 · 木鱼</span>
+            <span class="summary-preview" id="metroSummaryPreview">4/4 · 清脆响棒</span>
           </summary>
           <div class="sub-drawer-body">
             <div class="control-group">
@@ -96,9 +96,12 @@
             </div>
 
             <div class="control-group">
-              <span class="control-label">音色</span>
+              <span class="control-label">音色（前 3 项为高穿透清脆强化音色）</span>
               <div class="chip-grid" id="timbreGroup" role="radiogroup" aria-label="节拍器音色选择">
-                <button type="button" class="chip-btn active" data-timbre="woodblock">木鱼</button>
+                <button type="button" class="chip-btn active" data-timbre="clave">清脆响棒 ★</button>
+                <button type="button" class="chip-btn" data-timbre="cowbell">明亮牛铃 ★</button>
+                <button type="button" class="chip-btn" data-timbre="bell">高穿透铃音 ★</button>
+                <button type="button" class="chip-btn" data-timbre="woodblock">木鱼</button>
                 <button type="button" class="chip-btn" data-timbre="click">电子滴答</button>
                 <button type="button" class="chip-btn" data-timbre="rimshot">军鼓边击</button>
                 <button type="button" class="chip-btn" data-timbre="hihat">踩镲</button>
@@ -113,7 +116,7 @@
               </label>
               <div class="volume-inline">
                 <span class="control-label">音量</span>
-                <input type="range" id="metroVolume" min="0" max="100" value="80" aria-label="节拍器音量">
+                <input type="range" id="metroVolume" min="0" max="100" value="85" aria-label="节拍器音量">
               </div>
             </div>
           </div>
@@ -136,8 +139,14 @@
         </div>
 
         <div id="trainerBody" class="trainer-body">
+          <!-- Quiz Mode Switcher: Note -> Fret vs String+Fret -> Note -->
+          <div class="segmented two-col quiz-mode-bar" id="quizModeGroup" role="radiogroup" aria-label="背指板题型切换">
+            <button type="button" class="seg-btn active" data-qmode="note-to-fret">给音名 → 找指板位置</button>
+            <button type="button" class="seg-btn" data-qmode="fret-to-note">给弦与品数 → 答音名</button>
+          </div>
+
           <!-- Giant Interactive Note Display Stage -->
-          <div class="note-stage" id="noteStage" role="button" tabindex="0" aria-label="当前题目音名，点击切换下一个音">
+          <div class="note-stage" id="noteStage" role="button" tabindex="0" aria-label="当前题目面板，点击翻看答案或切换下一题">
             <div class="stage-meta-top">
               <span class="meta-pill range-pill" id="activeRangeTag">0–12 品</span>
               <span class="meta-pill string-pill" id="targetStringTag">任意弦</span>
@@ -145,8 +154,14 @@
             </div>
 
             <div class="note-display-wrap">
-              <div class="note-main" id="noteMain">E</div>
+              <div class="note-main" id="noteMain">E1</div>
               <div class="note-alt" id="noteAlt" aria-hidden="true"></div>
+            </div>
+
+            <!-- Answer Flashcard Badge (used in String+Fret -> Note mode) -->
+            <div class="answer-reveal-box hidden" id="answerRevealBox">
+              <span class="answer-reveal-main" id="answerRevealMain">?</span>
+              <span class="answer-reveal-alt" id="answerRevealAlt"></span>
             </div>
 
             <div class="stage-hint" id="stageHint">点此处或下方按钮出下一个音</div>
@@ -289,11 +304,11 @@
               <div class="toggle-list compact-toggles">
                 <div class="toggle-row">
                   <div class="toggle-info">
-                    <span class="toggle-title">显示精确八度（如 E1 / C#3）</span>
-                    <span class="toggle-desc">按所选品位实际音域出题，精确定位八度</span>
+                    <span class="toggle-title">区分精确八度（显示 E1 / E2 / E3）</span>
+                    <span class="toggle-desc">默认开启；关闭后按音名通考，但答案与指板仍会标出 E1 / E2 / E3</span>
                   </div>
                   <label class="switch" aria-label="显示精确八度">
-                    <input type="checkbox" id="showOctaveSwitch">
+                    <input type="checkbox" id="showOctaveSwitch" checked>
                     <span class="slider"></span>
                   </label>
                 </div>
