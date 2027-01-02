@@ -10,10 +10,11 @@
   const DEFAULT_PREFS = {
     bpm: 80,
     timeSignature: '4/4',
-    timbre: 'woodblock',
+    timbre: 'clave',
     accentFirst: true,
-    volume: 80,
+    volume: 85,
     trainerEnabled: true,
+    quizMode: 'note-to-fret',   // 'note-to-fret' | 'fret-to-note'
     triggerMode: 'manual',      // 'manual' | 'metronome'
     changeEvery: '1bar',        // '1beat' | '2beats' | '1bar' | '2bars' | '4bars'
     fullFret: false,            // switch 1: 0 - maxFrets
@@ -22,16 +23,27 @@
     notePool: 'chromatic',      // 'chromatic' | 'natural'
     accidentalMode: 'mixed',    // 'mixed' | 'sharp' | 'flat' | 'both'
     stringFilter: 'any',        // 'any' | 'random' | 'E' | 'A' | 'D' | 'G'
-    showOctave: false,
+    showOctave: true,
     autoPlayTone: false,
-    autoRevealLastBeat: false
+    autoRevealLastBeat: false,
+    _v2Migrated: true
   };
 
   function loadPrefs() {
     try {
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_PREFS };
-      return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      const merged = { ...DEFAULT_PREFS, ...parsed };
+      // One-time v2 upgrade: switch on E1/E2/E3 octave display & crisp high-projection clave timbre
+      if (!parsed._v2Migrated) {
+        merged.showOctave = true;
+        merged.timbre = 'clave';
+        merged.volume = Math.max(Number(merged.volume) || 80, 85);
+        merged._v2Migrated = true;
+        savePrefs(merged);
+      }
+      return merged;
     } catch (_) {
       return { ...DEFAULT_PREFS };
     }
@@ -51,6 +63,7 @@
   // Runtime state
   let currentQuestion = null;
   let manualFretVisible = false;
+  let fretNoteAnswerRevealed = false;
   let tempAutoRevealVisible = false;
   let practiceCount = 0;
   let tapTimestamps = [];
@@ -103,12 +116,16 @@
     // Trainer
     trainerToggle: document.getElementById('trainerToggle'),
     trainerBody: document.getElementById('trainerBody'),
+    quizModeGroup: document.getElementById('quizModeGroup'),
     noteStage: document.getElementById('noteStage'),
     activeRangeTag: document.getElementById('activeRangeTag'),
     targetStringTag: document.getElementById('targetStringTag'),
     practiceCountTag: document.getElementById('practiceCountTag'),
     noteMain: document.getElementById('noteMain'),
     noteAlt: document.getElementById('noteAlt'),
+    answerRevealBox: document.getElementById('answerRevealBox'),
+    answerRevealMain: document.getElementById('answerRevealMain'),
+    answerRevealAlt: document.getElementById('answerRevealAlt'),
     stageHint: document.getElementById('stageHint'),
     syncProgressWrap: document.getElementById('syncProgressWrap'),
     syncProgressFill: document.getElementById('syncProgressFill'),
@@ -738,14 +755,79 @@
     }
   }
 
+  function updateStageQuestionUI() {
+    if (!currentQuestion) return;
+    const isFretToNote = currentQuestion.quizMode === 'fret-to-note';
+    const isMetroMode = prefs.triggerMode === 'metronome';
+
+    dom.noteMain.textContent = currentQuestion.displayMain;
+    dom.noteAlt.textContent = currentQuestion.displayAlt;
+
+    if (isFretToNote) {
+      dom.noteMain.classList.add('fret-prompt-text');
+      dom.noteMain.style.fontSize = '';
+    } else {
+      dom.noteMain.classList.remove('fret-prompt-text');
+      dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '84px';
+    }
+
+    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
+    if (isFretToNote && currentQuestion.targetString) {
+      dom.targetStringTag.textContent = `给弦品答音名 · ${currentQuestion.targetString.short}`;
+      dom.targetStringTag.classList.add('highlight');
+    } else if (currentQuestion.targetString) {
+      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
+      dom.targetStringTag.classList.add('highlight');
+    } else {
+      dom.targetStringTag.textContent = '任意弦';
+      dom.targetStringTag.classList.remove('highlight');
+    }
+
+    // Answer Flashcard Badge & Stage Hint
+    if (isFretToNote) {
+      const showAns = fretNoteAnswerRevealed || tempAutoRevealVisible;
+      dom.answerRevealBox.classList.remove('hidden');
+      dom.answerRevealBox.classList.toggle('revealed', showAns);
+      if (showAns) {
+        dom.answerRevealMain.textContent = `答案：${currentQuestion.answerMain}`;
+        dom.answerRevealAlt.textContent = currentQuestion.answerAlt || '';
+      } else {
+        dom.answerRevealMain.textContent = '? 点卡片或下方「看答案」揭晓音名';
+        dom.answerRevealAlt.textContent = '';
+      }
+      dom.stageHint.textContent = showAns ? '再点一次卡片进入下一题 →' : '先在心里想出音名（含 E1/E2/E3 八度）';
+      dom.nextNoteBtn.textContent = '下一题 →';
+    } else {
+      dom.answerRevealBox.classList.add('hidden');
+      dom.stageHint.textContent = '点此处或下方按钮出下一个音';
+      dom.nextNoteBtn.textContent = '下一个音 →';
+    }
+
+    dom.stageHint.classList.toggle('hidden', isMetroMode);
+  }
+
   function updateFretboardPanelVisibility() {
-    const shouldShow = manualFretVisible || tempAutoRevealVisible;
+    const isFretToNote = prefs.quizMode === 'fret-to-note';
+    const manualShown = isFretToNote ? fretNoteAnswerRevealed : manualFretVisible;
+    const shouldShow = manualShown || tempAutoRevealVisible;
+
     dom.fretboardPanel.classList.toggle('collapsed', !shouldShow);
-    dom.revealFretBtn.classList.toggle('active', manualFretVisible);
-    dom.revealFretBtn.setAttribute('aria-pressed', String(manualFretVisible));
-    dom.revealFretBtn.innerHTML = manualFretVisible
-      ? '<span class="btn-icon">◎</span> 隐藏位置'
-      : '<span class="btn-icon">◎</span> 显示位置';
+    dom.revealFretBtn.classList.toggle('active', manualShown);
+    dom.revealFretBtn.setAttribute('aria-pressed', String(manualShown));
+
+    if (isFretToNote) {
+      dom.revealFretBtn.innerHTML = manualShown
+        ? '<span class="btn-icon">◎</span> 隐藏答案'
+        : '<span class="btn-icon">◎</span> 看答案';
+    } else {
+      dom.revealFretBtn.innerHTML = manualShown
+        ? '<span class="btn-icon">◎</span> 隐藏位置'
+        : '<span class="btn-icon">◎</span> 显示位置';
+    }
+
+    if (isFretToNote) {
+      updateStageQuestionUI();
+    }
 
     if (shouldShow && currentQuestion) {
       renderCurrentFretboard();
@@ -755,7 +837,7 @@
   function renderCurrentFretboard() {
     if (!currentQuestion) return;
     const matchSummary = currentQuestion.matches
-      .map(m => `${m.stringId}${m.fret}品`)
+      .map(m => `${m.stringNum}弦${m.fret}品(${m.noteLabel})`)
       .join(' · ');
     dom.fretboardMatches.textContent = matchSummary;
     renderFretboardSVG(
@@ -764,7 +846,7 @@
       prefs.maxFrets,
       (match) => {
         audio.unlock();
-        audio.playBassNote(match.midi, 1.3);
+        audio.playBassNote(match.midi, 2.8);
       }
     );
   }
@@ -778,28 +860,17 @@
     }
     const prevKey = currentQuestion ? currentQuestion.key : null;
     currentQuestion = generateQuestion(prefs, prevKey);
+    fretNoteAnswerRevealed = false;
+
     if (!isConfigRefresh) {
       practiceCount += 1;
     }
 
-    // Update visual display
-    dom.noteMain.textContent = currentQuestion.displayMain;
-    dom.noteAlt.textContent = currentQuestion.displayAlt;
-
-    // Responsive font size for longer strings like "C#3" or "F#"
-    dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '86px';
-
-    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
-    if (currentQuestion.targetString) {
-      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
-      dom.targetStringTag.classList.add('highlight');
-    } else {
-      dom.targetStringTag.textContent = '任意弦';
-      dom.targetStringTag.classList.remove('highlight');
-    }
-
     dom.practiceCountTag.textContent = `第 ${practiceCount} 题`;
     dom.totalNotesStat.textContent = String(practiceCount);
+
+    updateStageQuestionUI();
+    updateFretboardPanelVisibility();
 
     // Pop animation
     dom.noteMain.classList.remove('pop');
@@ -812,14 +883,9 @@
       dom.noteStage.classList.remove('pulse');
     }, 180);
 
-    // Refresh fretboard if currently visible
-    if (manualFretVisible || tempAutoRevealVisible) {
-      renderCurrentFretboard();
-    }
-
-    // Optional reference tone
+    // Optional reference tone (longer natural bass sustain!)
     if (prefs.autoPlayTone && !isConfigRefresh && (isFromMetronome || practiceCount > 1)) {
-      audio.playBassNote(currentQuestion.referenceMidi, 1.0);
+      audio.playBassNote(currentQuestion.referenceMidi, 2.4);
     }
 
     updateCheckinButtonPrompt();
@@ -984,33 +1050,60 @@
       savePrefs(prefs);
     });
 
+    // Quiz Mode Switcher (Note -> Fret vs String+Fret -> Note)
+    dom.quizModeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qmode]');
+      if (!btn) return;
+      prefs.quizMode = btn.dataset.qmode;
+      setActiveInGroup(dom.quizModeGroup, 'qmode', prefs.quizMode);
+      tempAutoRevealVisible = false;
+      fretNoteAnswerRevealed = false;
+      savePrefs(prefs);
+      nextQuestion('config');
+    });
+
     // Note stage tap & Next Note button
-    const triggerManualNext = () => {
+    const triggerDirectNext = () => {
       audio.unlock();
       tempAutoRevealVisible = false;
       nextQuestion('manual');
-      updateFretboardPanelVisibility();
     };
-    dom.noteStage.addEventListener('click', triggerManualNext);
+    const triggerStageTap = () => {
+      audio.unlock();
+      // In "String+Fret -> Note" manual mode, 1st tap flips flashcard to reveal answer, 2nd tap goes to next question!
+      if (prefs.quizMode === 'fret-to-note' && prefs.triggerMode === 'manual' && !fretNoteAnswerRevealed) {
+        notifyManualPracticeActivity();
+        fretNoteAnswerRevealed = true;
+        updateFretboardPanelVisibility();
+        return;
+      }
+      triggerDirectNext();
+    };
+    dom.noteStage.addEventListener('click', triggerStageTap);
     dom.noteStage.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        triggerManualNext();
+        triggerStageTap();
       }
     });
-    dom.nextNoteBtn.addEventListener('click', triggerManualNext);
+    dom.nextNoteBtn.addEventListener('click', triggerDirectNext);
 
-    // Reference Bass Tone button
+    // Reference Bass Tone button (extended natural sustain: 3.0s)
     dom.playRefToneBtn.addEventListener('click', () => {
       if (!currentQuestion) return;
       audio.unlock();
-      audio.playBassNote(currentQuestion.referenceMidi, 1.4);
+      audio.playBassNote(currentQuestion.referenceMidi, 3.0);
     });
 
-    // Reveal Fretboard button
+    // Reveal Fretboard / Answer button
     dom.revealFretBtn.addEventListener('click', () => {
-      manualFretVisible = !manualFretVisible;
-      if (!manualFretVisible) tempAutoRevealVisible = false;
+      if (prefs.quizMode === 'fret-to-note') {
+        fretNoteAnswerRevealed = !fretNoteAnswerRevealed;
+        if (!fretNoteAnswerRevealed) tempAutoRevealVisible = false;
+      } else {
+        manualFretVisible = !manualFretVisible;
+        if (!manualFretVisible) tempAutoRevealVisible = false;
+      }
       updateFretboardPanelVisibility();
     });
 
@@ -1226,7 +1319,7 @@
         setMetronomeRunning(!audio.isRunning);
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
-        triggerManualNext();
+        triggerStageTap();
       }
     });
   }
@@ -1260,6 +1353,7 @@
 
     dom.trainerToggle.checked = Boolean(prefs.trainerEnabled);
     dom.trainerBody.classList.toggle('hidden', !prefs.trainerEnabled);
+    setActiveInGroup(dom.quizModeGroup, 'qmode', prefs.quizMode || 'note-to-fret');
     setActiveInGroup(dom.triggerModeGroup, 'mode', prefs.triggerMode);
     setActiveInGroup(dom.changeEveryGroup, 'interval', prefs.changeEvery);
     setActiveInGroup(dom.maxFretGroup, 'maxfret', prefs.maxFrets);
@@ -1283,16 +1377,11 @@
     // Generate initial note without starting session timer yet
     currentQuestion = generateQuestion(prefs, null);
     practiceCount = 1;
-    dom.noteMain.textContent = currentQuestion.displayMain;
-    dom.noteAlt.textContent = currentQuestion.displayAlt;
-    dom.noteMain.style.fontSize = currentQuestion.displayMain.length >= 3 ? '72px' : '86px';
-    dom.activeRangeTag.textContent = currentQuestion.bounds.label;
-    if (currentQuestion.targetString) {
-      dom.targetStringTag.textContent = `指定 ${currentQuestion.targetString.short}`;
-      dom.targetStringTag.classList.add('highlight');
-    }
+    fretNoteAnswerRevealed = false;
     dom.practiceCountTag.textContent = '第 1 题';
     dom.totalNotesStat.textContent = '1';
+    updateStageQuestionUI();
+    updateFretboardPanelVisibility();
     renderSessionTimer();
     updateTimerStatusUI();
     renderCheckinUI(false);

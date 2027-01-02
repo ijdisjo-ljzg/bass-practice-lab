@@ -9,6 +9,9 @@
   };
 
   const TIMBRE_LABELS = {
+    clave: '清脆响棒',
+    cowbell: '明亮牛铃',
+    bell: '高穿透铃音',
     woodblock: '木鱼',
     click: '电子滴答',
     rimshot: '军鼓边击',
@@ -24,14 +27,15 @@
     constructor() {
       this.ctx = null;
       this.noiseBuffer = null;
+      this.metroBus = null;
 
       // Metronome state
       this.isRunning = false;
       this.bpm = 80;
       this.timeSignature = '4/4';
-      this.timbre = 'woodblock';
+      this.timbre = 'clave';
       this.accentFirst = true;
-      this.volume = 0.8;
+      this.volume = 0.85;
 
       // Lookahead scheduler parameters (Chris Wilson pattern)
       this.lookaheadMs = 25;
@@ -44,6 +48,9 @@
       // Listeners for beat events (UI + Fretboard sync)
       this.onBeatCallback = null;
 
+      // Active preview bass pluck voice (for smooth voice-stealing on rapid taps)
+      this.activePluck = null;
+
       // Active tuner sustain node
       this.sustainNodes = null;
       this.sustainMidi = null;
@@ -54,11 +61,37 @@
         const AudioCtx = global.AudioContext || global.webkitAudioContext;
         this.ctx = new AudioCtx();
         this.noiseBuffer = this._createNoiseBuffer(this.ctx);
+        this.metroBus = this._createMetroLoudnessBus(this.ctx);
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume();
       }
       return this.ctx;
+    }
+
+    /**
+     * Soft-saturation loudness bus so crisp high-volume metronome clicks
+     * cut clearly through bass guitar frequencies without digital clipping.
+     */
+    _createMetroLoudnessBus(ctx) {
+      const preGain = ctx.createGain();
+      preGain.gain.value = 1.35;
+
+      const shaper = ctx.createWaveShaper();
+      const samples = 1024;
+      const curve = new Float32Array(samples);
+      const drive = 1.55;
+      const norm = Math.tanh(drive);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / (samples - 1) - 1;
+        curve[i] = Math.tanh(x * drive) / norm;
+      }
+      shaper.curve = curve;
+      shaper.oversample = '2x';
+
+      preGain.connect(shaper);
+      shaper.connect(ctx.destination);
+      return preGain;
     }
 
     unlock() {
@@ -186,31 +219,155 @@
     _scheduleClickSound(time, accentLevel) {
       const ctx = this.ctx;
       if (!ctx || this.volume <= 0.001) return;
+      const out = this.metroBus || ctx.destination;
 
-      const gainScale = this.volume * (accentLevel === 2 ? 1.0 : accentLevel === 1 ? 0.78 : 0.62);
+      const gainScale = this.volume * (accentLevel === 2 ? 1.0 : accentLevel === 1 ? 0.8 : 0.66);
 
       switch (this.timbre) {
+        case 'clave':
+          this._synthClave(ctx, out, time, accentLevel, gainScale);
+          break;
+        case 'cowbell':
+          this._synthCowbell(ctx, out, time, accentLevel, gainScale);
+          break;
+        case 'bell':
+          this._synthCrystalBell(ctx, out, time, accentLevel, gainScale);
+          break;
         case 'woodblock':
-          this._synthWoodblock(ctx, time, accentLevel, gainScale);
+          this._synthWoodblock(ctx, out, time, accentLevel, gainScale);
           break;
         case 'click':
-          this._synthDigitalClick(ctx, time, accentLevel, gainScale);
+          this._synthDigitalClick(ctx, out, time, accentLevel, gainScale);
           break;
         case 'rimshot':
-          this._synthRimshot(ctx, time, accentLevel, gainScale);
+          this._synthRimshot(ctx, out, time, accentLevel, gainScale);
           break;
         case 'hihat':
-          this._synthHiHat(ctx, time, accentLevel, gainScale);
+          this._synthHiHat(ctx, out, time, accentLevel, gainScale);
           break;
         case 'sub':
-          this._synthSubThump(ctx, time, accentLevel, gainScale);
+          this._synthSubThump(ctx, out, time, accentLevel, gainScale);
           break;
         default:
-          this._synthWoodblock(ctx, time, accentLevel, gainScale);
+          this._synthClave(ctx, out, time, accentLevel, gainScale);
       }
     }
 
-    _synthWoodblock(ctx, time, accentLevel, vol) {
+    /**
+     * Bright, high-volume rosewood clave with crisp 2.4kHz projection
+     * that cuts effortlessly through low-end bass frequencies.
+     */
+    _synthClave(ctx, out, time, accentLevel, vol) {
+      const mainFreq = accentLevel === 2 ? 2520 : accentLevel === 1 ? 2220 : 1980;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const peak = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(mainFreq * 1.12, time);
+      osc1.frequency.exponentialRampToValueAtTime(mainFreq, time + 0.008);
+
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(mainFreq * 2.15, time);
+
+      peak.type = 'peaking';
+      peak.frequency.setValueAtTime(mainFreq, time);
+      peak.Q.setValueAtTime(3.5, time);
+      peak.gain.setValueAtTime(6.0, time);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 1.15, time + 0.0018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+
+      osc1.connect(peak);
+      osc2.connect(peak);
+      peak.connect(gain);
+      gain.connect(out);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + 0.06);
+      osc2.stop(time + 0.06);
+    }
+
+    /**
+     * Classic bright studio cowbell (dual metallic partials + sharp stick attack).
+     */
+    _synthCowbell(ctx, out, time, accentLevel, vol) {
+      const f1 = accentLevel === 2 ? 650 : accentLevel === 1 ? 595 : 555;
+      const f2 = f1 * 1.49;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const bp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = 'square';
+      osc2.type = 'square';
+      osc1.frequency.setValueAtTime(f1, time);
+      osc2.frequency.setValueAtTime(f2, time);
+
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(f2 * 1.18, time);
+      bp.Q.setValueAtTime(2.2, time);
+
+      const decay = accentLevel === 2 ? 0.115 : 0.075;
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vol * 1.1, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(vol * 0.35, time + 0.022);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+      osc1.connect(bp);
+      osc2.connect(bp);
+      bp.connect(gain);
+      gain.connect(out);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + decay + 0.01);
+      osc2.stop(time + decay + 0.01);
+    }
+
+    /**
+     * High-penetration crystal bell / triangle ping (2.1kHz - 3.9kHz ear sensitivity peak).
+     */
+    _synthCrystalBell(ctx, out, time, accentLevel, vol) {
+      const base = accentLevel === 2 ? 2637 : accentLevel === 1 ? 2349 : 2093;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      const g2 = ctx.createGain();
+      const master = ctx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(base, time);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(base * 1.5, time);
+
+      g1.gain.value = 0.85;
+      g2.gain.value = 0.45;
+
+      const decay = accentLevel === 2 ? 0.12 : 0.08;
+      master.gain.setValueAtTime(0.0001, time);
+      master.gain.linearRampToValueAtTime(vol * 1.05, time + 0.0015);
+      master.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+      osc1.connect(g1);
+      osc2.connect(g2);
+      g1.connect(master);
+      g2.connect(master);
+      master.connect(out);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + decay + 0.01);
+      osc2.stop(time + decay + 0.01);
+    }
+
+    _synthWoodblock(ctx, out, time, accentLevel, vol) {
       const baseFreq = accentLevel === 2 ? 1050 : accentLevel === 1 ? 860 : 720;
 
       const osc = ctx.createOscillator();
@@ -230,13 +387,13 @@
       filter.Q.setValueAtTime(3.2, time);
 
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.9, time + 0.003);
+      gain.gain.linearRampToValueAtTime(vol * 0.98, time + 0.003);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
 
       osc.connect(filter);
       osc2.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       osc.start(time);
       osc2.start(time);
@@ -244,39 +401,39 @@
       osc2.stop(time + 0.06);
     }
 
-    _synthDigitalClick(ctx, time, accentLevel, vol) {
-      const freq = accentLevel === 2 ? 1760 : accentLevel === 1 ? 1320 : 1046;
+    _synthDigitalClick(ctx, out, time, accentLevel, vol) {
+      const freq = accentLevel === 2 ? 1860 : accentLevel === 1 ? 1420 : 1140;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.type = 'sine';
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, time);
 
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.7, time + 0.002);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
+      gain.gain.linearRampToValueAtTime(vol * 0.92, time + 0.0018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       osc.start(time);
-      osc.stop(time + 0.045);
+      osc.stop(time + 0.05);
     }
 
-    _synthRimshot(ctx, time, accentLevel, vol) {
+    _synthRimshot(ctx, out, time, accentLevel, vol) {
       // Short resonant body + crisp noise transient
       const osc = ctx.createOscillator();
       const oscGain = ctx.createGain();
       osc.type = 'triangle';
-      const bodyFreq = accentLevel === 2 ? 480 : 340;
+      const bodyFreq = accentLevel === 2 ? 520 : 370;
       osc.frequency.setValueAtTime(bodyFreq, time);
       osc.frequency.exponentialRampToValueAtTime(bodyFreq * 0.48, time + 0.035);
 
-      oscGain.gain.setValueAtTime(vol * 0.65, time);
+      oscGain.gain.setValueAtTime(vol * 0.78, time);
       oscGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
 
       osc.connect(oscGain);
-      oscGain.connect(ctx.destination);
+      oscGain.connect(out);
       osc.start(time);
       osc.stop(time + 0.05);
 
@@ -285,45 +442,45 @@
         noise.buffer = this.noiseBuffer;
         const hp = ctx.createBiquadFilter();
         hp.type = 'bandpass';
-        hp.frequency.setValueAtTime(accentLevel === 2 ? 2600 : 1900, time);
+        hp.frequency.setValueAtTime(accentLevel === 2 ? 2750 : 2050, time);
         hp.Q.setValueAtTime(1.8, time);
 
         const nGain = ctx.createGain();
-        nGain.gain.setValueAtTime(vol * 0.75, time);
-        nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+        nGain.gain.setValueAtTime(vol * 0.9, time);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
 
         noise.connect(hp);
         hp.connect(nGain);
-        nGain.connect(ctx.destination);
+        nGain.connect(out);
         noise.start(time);
-        noise.stop(time + 0.04);
+        noise.stop(time + 0.042);
       }
     }
 
-    _synthHiHat(ctx, time, accentLevel, vol) {
+    _synthHiHat(ctx, out, time, accentLevel, vol) {
       if (!this.noiseBuffer) return;
       const noise = ctx.createBufferSource();
       noise.buffer = this.noiseBuffer;
 
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
-      hp.frequency.setValueAtTime(accentLevel === 2 ? 6200 : 7800, time);
+      hp.frequency.setValueAtTime(accentLevel === 2 ? 5800 : 7400, time);
 
       const gain = ctx.createGain();
-      const decay = accentLevel === 2 ? 0.095 : 0.045;
+      const decay = accentLevel === 2 ? 0.1 : 0.05;
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.65, time + 0.002);
+      gain.gain.linearRampToValueAtTime(vol * 0.82, time + 0.002);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
 
       noise.connect(hp);
       hp.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       noise.start(time);
       noise.stop(time + decay + 0.01);
     }
 
-    _synthSubThump(ctx, time, accentLevel, vol) {
+    _synthSubThump(ctx, out, time, accentLevel, vol) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
@@ -334,35 +491,53 @@
       osc.frequency.exponentialRampToValueAtTime(endF, time + 0.07);
 
       gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(vol * 0.95, time + 0.004);
+      gain.gain.linearRampToValueAtTime(vol * 0.98, time + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.095);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       osc.start(time);
       osc.stop(time + 0.1);
     }
 
     /**
-     * Warm electric bass pluck synth with harmonics so low E1 (41.2Hz)
-     * remains clearly audible even on small smartphone speakers.
+     * Warm electric bass pluck synth with natural long sustain and harmonics
+     * so low E1 (41.2Hz) remains full and clearly audible for ear-matching.
      */
-    playBassNote(midi, durationSec = 1.25) {
+    playBassNote(midi, durationSec = 2.8) {
       const ctx = this.ensureContext();
       const now = ctx.currentTime + 0.005;
       const freq = midiToFreq(midi);
+      const dur = Math.max(0.8, durationSec);
+
+      // Gently release any previous preview pluck so rapid taps never get muddy
+      if (this.activePluck) {
+        const prev = this.activePluck;
+        this.activePluck = null;
+        try {
+          prev.masterGain.gain.cancelScheduledValues(now);
+          prev.masterGain.gain.setValueAtTime(Math.max(0.0001, prev.masterGain.gain.value), now);
+          prev.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          const killAt = now + 0.065;
+          prev.oscFund.stop(killAt);
+          prev.oscHarm.stop(killAt);
+          prev.oscOct.stop(killAt);
+        } catch (_) {
+          // Ignore already stopped oscillators
+        }
+      }
 
       const masterGain = ctx.createGain();
       const filter = ctx.createBiquadFilter();
 
-      // Low-pass filter envelope simulates fingerstyle bass pluck
+      // Warm low-pass filter envelope: crisp initial pluck settling into rich harmonic body
       filter.type = 'lowpass';
-      filter.Q.setValueAtTime(1.8, now);
-      filter.frequency.setValueAtTime(Math.min(1800, freq * 8), now);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 2.8), now + 0.28);
+      filter.Q.setValueAtTime(1.6, now);
+      filter.frequency.setValueAtTime(Math.min(2100, freq * 9), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 3.8), now + 0.55);
 
-      // Fundamental + warm sawtooth harmonics
+      // Fundamental + warm sawtooth + octave harmonics
       const oscFund = ctx.createOscillator();
       oscFund.type = 'triangle';
       oscFund.frequency.setValueAtTime(freq, now);
@@ -376,16 +551,19 @@
       oscOct.frequency.setValueAtTime(freq * 2, now);
 
       const fundGain = ctx.createGain();
-      fundGain.gain.value = 0.6;
+      fundGain.gain.value = 0.62;
       const harmGain = ctx.createGain();
-      harmGain.gain.value = 0.28;
+      harmGain.gain.value = 0.3;
       const octGain = ctx.createGain();
-      octGain.gain.value = 0.25;
+      octGain.gain.value = 0.28;
 
+      // Realistic electric bass envelope: pluck transient -> long singing sustain plateau -> smooth decay
+      const sustainEnd = now + dur * 0.76;
       masterGain.gain.setValueAtTime(0.0001, now);
-      masterGain.gain.linearRampToValueAtTime(0.55, now + 0.012);
-      masterGain.gain.exponentialRampToValueAtTime(0.28, now + 0.25);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      masterGain.gain.linearRampToValueAtTime(0.64, now + 0.014);
+      masterGain.gain.exponentialRampToValueAtTime(0.46, now + 0.28);
+      masterGain.gain.linearRampToValueAtTime(0.26, sustainEnd);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
       oscFund.connect(fundGain);
       oscHarm.connect(harmGain);
@@ -402,10 +580,18 @@
       oscHarm.start(now);
       oscOct.start(now);
 
-      const stopAt = now + durationSec + 0.05;
+      const stopAt = now + dur + 0.05;
       oscFund.stop(stopAt);
       oscHarm.stop(stopAt);
       oscOct.stop(stopAt);
+
+      const voice = { oscFund, oscHarm, oscOct, masterGain };
+      this.activePluck = voice;
+      oscFund.onended = () => {
+        if (this.activePluck === voice) {
+          this.activePluck = null;
+        }
+      };
     }
 
     /**
@@ -414,7 +600,7 @@
     toggleTunerTone(midi, sustain = true) {
       if (!sustain) {
         this.stopTunerTone();
-        this.playBassNote(midi, 2.2);
+        this.playBassNote(midi, 3.2);
         return null;
       }
 
